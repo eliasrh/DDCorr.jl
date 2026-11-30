@@ -21,10 +21,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/check_install.py
-      - name: Run Saturday's supplied DDSync and GraphSplit example
+      - name: Run the required pre-workshop DDSync and GraphSplit laptop check
         run: |
           julia --threads=2 teaching/saturday/workshop.jl sync --run laptop-check
           julia --threads=2 teaching/saturday/workshop.jl relocate --run laptop-check
+      - name: Run the Saturday lab using each project's Julia program
+        working-directory: teaching/saturday
+        run: |
+          julia --threads=2 software/DDSync/DDSyncJulia/run_ddsync.jl sync.toml
+          julia --threads=2 software/GraphSplit.jl/run_graphsplit.jl DD.toml
   test:
     runs-on: ubuntu-latest
     steps:

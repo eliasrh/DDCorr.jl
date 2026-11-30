@@ -95,6 +95,23 @@ function nativeTable(d,y){
  table.borders.assign({fill:p.sep,width:1,style:'solid'});tables.push(folio);
  if(bottom)flow('interpretation',noteList(d),58,(pageBottom+0)-bottom,1160,bottom,{size:24,min:19,gap:8});
 }
+function timingShift(d,y){
+ flow('setup',[d.lead],56,y,1165,82,{size:25,min:22});
+ const level=y+127, west=146, east=1114, original=515, shifted=744;
+ stroke('east-west-line',[[west,level],[east,level]],p.sep,3);
+ for(const [name,x] of [['West station',west],['East station',east]]){
+  stroke(name,[[x-13,level],[x,level-22],[x+13,level],[x-13,level]],p.ink,3);
+  text(name+' label',name,x-87,level+13,174,39,23,{align:'center',bold:true});
+ }
+ for(const [name,x,fill,color] of [['Original source',original,p.paper,p.ink],['Shifted source',shifted,p.rust,p.rust]]){
+  s.shapes.add({name,geometry:'ellipse',position:{left:x-8,top:level-8,width:16,height:16},fill,line:{fill:color,width:3}});
+  text(name+' label',name,x-100,level+13,200,37,21,{align:'center',color});
+ }
+ stroke('source moves east',[[original+17,level],[shifted-18,level]],p.rust,4);
+ stroke('east arrow',[[shifted-31,level-8],[shifted-17,level],[shifted-31,level+8]],p.rust,4);
+ text('source displacement','100 m east',(original+shifted)/2-92,level-43,184,36,22,{align:'center',color:p.rust,bold:true});
+ nativeTable({...d,lead:null},level+81);
+}
 function codeBlock(label,cmd,x,y,w,h){
  let lines=String(cmd).split('\n'),size=28;while(size>12.5&&(Math.max(...lines.map(l=>width(l,size,mono,false)))>w-50||lines.length*size*1.27>h-53))size-=.5;
  box('terminal',x,y,w,h,p.dark);text('command-label',label,x+20,y+11,w-40,24,15,{color:p.mint,bold:true});
@@ -186,7 +203,7 @@ for(const [i,d] of slides.entries()){
  }else if(d.kind==='agenda')agenda(d);
  else if(d.kind==='break')sectionBreak(d);
  else {const y=title(d);
-  if(d.image)await figSlide(d,y);else if(d.command||d.commandWindows)cmdSlide(d,y);else if(d.rows?.length)nativeTable(d,y);else if(d.equation)equations(d,y);else story(d,y);footer(d);}
+  if(d.kind==='timing-shift')timingShift(d,y);else if(d.image)await figSlide(d,y);else if(d.command||d.commandWindows)cmdSlide(d,y);else if(d.rows?.length)nativeTable(d,y);else if(d.equation)equations(d,y);else story(d,y);footer(d);}
  let notes=d.notes||'';if(d.sources?.length)notes+='\n\nSources and links\n'+d.sources.join('\n');s.speakerNotes.text=notes;
 }
 await fs.mkdir(build,{recursive:true});await fs.mkdir(out.slice(0,out.lastIndexOf('/')),{recursive:true});

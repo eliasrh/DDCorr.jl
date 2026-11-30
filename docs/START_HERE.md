@@ -1,6 +1,6 @@
 # Start here for the DDCorr lab
 
-Before the workshop, run the laptop check below. It installs the Julia packages and makes a small report using generated SAC files. During Friday’s lab we will use the Iceland100 recordings, then follow the individual measurements through the report. For an independent project, use the [DDCorr manual and complete TOML reference](INPUTS_OUTPUTS.md).
+Before the workshop, everyone must complete the laptop check for both days. First run DDCorr on the short synthetic example and open its report. Then test DDSync and GraphSplit with the supplied Iceland measurements. On Friday we will measure differential times on the Iceland100 recordings. On Saturday we will use those times to relocate the earthquakes. [DDCorr manual and TOML reference](INPUTS_OUTPUTS.md)
 
 ## Before class
 
@@ -40,9 +40,24 @@ While you have internet access, run **one** of the commands below. The first Jul
 |---|---|
 | `py -3 scripts/check_install.py` | `python3 scripts/check_install.py` |
 
-Look for **DDCorr installation check passed**. Open the `report.html` path printed on the next line. You should see six synthetic events and their figures. The check has also verified P and S time differences against known values and a nonempty `dt.cc`. It writes to `work/install-check` under the code folder and can be repeated. Being able to see this report is enough preparation for Friday.
+Look for **DDCorr installation check passed**. Open the `report.html` path printed on the next line. You should see six synthetic events and their figures. The check also verifies the P and S time differences and writes `dt.cc` in `work/install-check`. Continue with DDSync and GraphSplit below to finish the laptop check.
 
 **If the check stops:** If `Project.toml` or `scripts/check_install.py` cannot be found, open the *inner extracted folder* containing both. If `julia` or Python cannot be found, finish its installation and open a new terminal. If you see `julia>`, type `exit()` to return to the ordinary terminal before pasting commands. If a download failed, reconnect to the internet and repeat the same check. For help, send the operating system, the command you ran and the first error shown above the final “Installation check stopped” message.
+
+### Complete the required laptop check for Saturday
+
+**Full GitHub download.** Stay in the DDCorr code folder and run both lines, in order. The check uses the supplied Iceland differential times and writes its results in `teaching/saturday/runs/laptop-check`.
+
+```sh
+julia --threads=2 teaching/saturday/workshop.jl sync --run laptop-check
+julia --threads=2 teaching/saturday/workshop.jl relocate --run laptop-check
+```
+
+On a first run, look for **DDSync finished** and then **GraphSplit finished**. On a repeat run, the check can report that the results already exist.
+
+**Separate Friday and Saturday ZIPs.** Extract the Saturday ZIP and open `START_HERE.html` in the folder containing `sync.toml` and `DD.toml`. Run its DDSync command and then its GraphSplit command to complete this part of the laptop check. Look for **Done.** after DDSync and **GraphSplit complete** after GraphSplit.
+
+During Saturday’s lab everyone runs the two projects directly, using DDSync’s `run_ddsync.jl` and GraphSplit’s `run_graphsplit.jl`. [Saturday lab guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md)
 
 **The Iceland recordings for Friday.** The instructor supplies `Iceland100.zip` separately. Extract it beside the code folder. If you received the combined Friday package, extracting that one ZIP gives you both folders. To view the completed report before running Julia, open **examples → download → iceland100 → reference → report.html** inside the code folder.
 
@@ -59,13 +74,6 @@ Workshop/
 ```
 
 In an extracted copy, double-click **docs → START_HERE.html** to follow this guide offline. Keep the terminal in the code folder for the commands below.
-
-**For Saturday?** The full GitHub download includes DDSync, GraphSplit and ready-made differential times. To check both stages before class, run the two lines below from the same code folder. They use the included Iceland measurements and a separate run named `laptop-check`. If you received separate Friday and Saturday ZIPs, use the [Saturday guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md) in the Saturday folder.
-
-```sh
-julia --threads=2 teaching/saturday/workshop.jl sync --run laptop-check
-julia --threads=2 teaching/saturday/workshop.jl relocate --run laptop-check
-```
 
 ## Synthetic data
 

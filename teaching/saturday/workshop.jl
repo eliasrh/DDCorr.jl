@@ -1,20 +1,16 @@
-# Run from the extracted Saturday workshop folder with Julia 1.12.3.
+# Required pre-workshop laptop check. The Saturday lab runs the two Julia programs directly.
 using SHA, TOML
 
 const KIT = @__DIR__
 const INPUTS = ["dt.cc", "catalog.txt", "stations.txt", "event_id_map.csv"]
 const SETTINGS = ["sync.toml", "DD.toml", "vm.txt"]
 const USAGE = """
-From the Saturday folder, enter these commands, one at a time.
-  julia --threads=2 workshop.jl sync
-  julia --threads=2 workshop.jl relocate
+Required laptop check before class. From the root of the full DDCorr download, run:
+  julia --threads=2 teaching/saturday/workshop.jl sync --run laptop-check
+  julia --threads=2 teaching/saturday/workshop.jl relocate --run laptop-check
 
-For your Friday result, replace the quoted path with its actual folder.
-  julia --threads=2 workshop.jl sync --from "PATH TO FRIDAY RESULT" --run friday
-  julia --threads=2 workshop.jl relocate --run friday
-
-For a new experiment, copy config to another folder, edit its settings, then
-add --config "PATH TO CONFIG FOLDER" to the sync command and use a new run name.
+For Saturday's lab, open teaching/saturday/START_HERE.html for the commands
+to run DDSync's run_ddsync.jl and GraphSplit's run_graphsplit.jl.
 """
 
 function fingerprint(f)

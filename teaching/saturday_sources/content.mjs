@@ -315,25 +315,28 @@ export const slides = [
     "section": "10:00   /   Timing graphs and DDSync"
   },
   {
-    "title": "GraphSplit uses the timing graph twice",
-    "lead": "First, GraphSplit fits times from each event to the reference for that station and phase. These differences improve the initial hypocentres and origin times.",
+    "title": "Prelocation and local DD use different earthquake pairs",
+    "lead": "Both GraphSplit stages adjust earthquake positions and origin times using the same velocity model and the same timings from DDSync.",
     "kind": "table",
-    "notes": "Relocation requires station positions and a travel-time model. Each timing component can have a different reference. Both endpoints in an observation can move in the inversion. Timing graphs are built from measured pairs; the local relocation graph is built from geographic proximity.",
+    "notes": "DYSA is an Iceland station. For its P-wave group, DDSync chose event 25 as the timing reference. Other connected groups can use another reference. The reference earthquake can also move during a location fit. GraphSplit chooses nearby pairs from the prelocations and checks their timing support before the local solve.",
     "body": [
-      "The improved locations determine which earthquakes are close enough to pair for a second, local double-difference inversion."
+      "The first fit gives the positions used to find nearby pairs. The second fit uses those pairs to refine their relative positions and origin times."
     ],
     "rows": [
       [
-        "Stage",
-        "Pairs in the location equations"
+        "GraphSplit stage",
+        "Which earthquakes are compared?",
+        "P waves at DYSA"
       ],
       [
-        "Prelocation",
-        "Each supported event with its own station–phase reference."
+        "1. Prelocation",
+        "Each event with the reference for its timing group at that station and phase.",
+        "5 with 25, and 6 with 25"
       ],
       [
-        "Local double difference",
-        "Nearby events sharing a timing reference at the same station and phase."
+        "2. Local double difference (DD)",
+        "Two nearby events with usable timings relative to the same reference.",
+        "5 with 6"
       ]
     ],
     "citation": [
@@ -349,12 +352,12 @@ export const slides = [
     "section": "11:05   /   From timing graphs to locations"
   },
   {
-    "title": "A reference event gives the timing graph a star representation",
-    "lead": "A star connects a centre to each of the other events. At DYSA P the reference event is 25. Each spoke gives a fitted time relative to that event.",
+    "title": "At DYSA, prelocation uses P times relative to event 25",
+    "lead": "Each line on the right joins an earthquake to event 25. The fitted P time, measured from each earthquake’s own catalogue origin, differs from event 25 by −16.03 ms for event 5 and −42.88 ms for event 6.",
     "kind": "figure",
-    "notes": "Left shows all original edges among a seven-event subset. Right shows the six differences from its non-reference nodes to event 25. Their fitted values draw on the full 56-event DYSA P component. The graph layout is schematic. A given star edge can be inferred through other measured links.",
+    "notes": "The left diagram shows measured event pairs in a seven-event subset. The right shows how the fitted times can be represented by lines to one reference, a graph called a star. Positions of the dots on this diagram are schematic. In theta_Z7.DYSA_P.txt the offsets are −0.016029866 and −0.042881338 s. A positive difference means the P arrival for event 5 is later relative to its catalogue origin than the P arrival for event 6 relative to its own origin.",
     "body": [
-      "The middle of the star is a timing reference. Its geographical position can move in GraphSplit. Other station–phase groups supply their own stars to the same location problem."
+      "For local DD, event 5 minus event 6 gives (−16.03) − (−42.88) = +26.85 ms. The shared reference cancels."
     ],
     "image": "sat_star.png",
     "section": "11:05   /   From timing graphs to locations",
@@ -376,15 +379,15 @@ export const slides = [
     "section": "11:05   /   From timing graphs to locations"
   },
   {
-    "title": "The unknowns include the origin-time correction",
-    "lead": "The catalogue origin is the reference clock used by Friday’s differential times. Let τᵢ be the correction to that origin and Tᵢ the predicted travel time from event i to this station.",
+    "title": "A predicted arrival depends on position and origin time",
+    "lead": "For event i, Tᵢ is the modelled travel time from its current position to this station. The correction τᵢ shifts its catalogue origin time. Together they predict the arrival relative to the original catalogue origin.",
     "kind": "equation",
-    "notes": "Dates and times are already present in the catalogue. τ is an increment in seconds, not the original epoch. In the prelocation j is the reference event of this timing component. In local DD j is a selected neighbour of i in the same component.",
+    "notes": "All quantities in the equation are seconds. DDSync times have an arbitrary common offset within a connected station–phase group. Taking the difference removes it. Tᵢ and Tⱼ apply to the same station and phase. τ denotes the total correction to the input catalogue origin. Slide 23 uses δτ for the next update to that correction.",
     "body": [
-      "A positive τ shifts the origin later. The predicted arrival relative to the old catalogue origin is τᵢ + Tᵢ.",
-      "The observed side is one fitted θ difference for two events at this station and phase."
+      "The left side comes from DDSync. The right side comes from the current event positions, velocity model and origin-time corrections.",
+      "In prelocation, j is the timing reference for this group. In local DD, j is a nearby earthquake. A positive τ shifts an origin later."
     ],
-    "equation": "θᵢ − θⱼ ≈ (τᵢ − τⱼ) + (Tᵢ − Tⱼ)",
+    "equation": "θᵢ − θⱼ  ≈  (Tᵢ + τᵢ) − (Tⱼ + τⱼ)",
     "sources": [
       "https://github.com/eliasrh/GraphSplit.jl/blob/541f518d89bc0a2d650c7a3d0aa16485e2a6a101/docs/MANUAL.md"
     ],
@@ -411,18 +414,18 @@ export const slides = [
     "section": "11:05   /   From timing graphs to locations"
   },
   {
-    "title": "Nearby sources must also share timing support",
-    "lead": "A short distance gives two earthquakes similar paths. To build a data row for them, GraphSplit also needs timing estimates at a common station and phase with the same reference ID.",
+    "title": "Which nearby pairs have enough timing measurements?",
+    "lead": "Under [graph] in DD.toml, neighbors = 20 and mutual = true. GraphSplit considers a pair when each earthquake is among the other’s 20 nearest after prelocation.",
     "kind": "table",
-    "notes": "The second column is geometry_degree from catalog_dd_graphmeta.csv. The third is dd_pair_degree. These differ from degree in a DDSync theta uncertainty file, which counts measured links at just one station and phase. An unsupported event can remain present in the full catalogue.",
+    "notes": "Each column counts partners for one earthquake. Event 2 has 15 nearby partners that meet mutual = true. None of those pairs supplies six usable station–phase timings. P and S at one station count separately and can have different reference IDs. The two events must share the reference within each station–phase observation. The baseline uses mutual = true, neighbors = 20, minimum_theta_degree = 2 and minimum_observations_per_pair = 6. Its distance metric gives depth half the scale of a horizontal coordinate. The counts come from catalog_dd_graphmeta.csv and the pair support export.",
     "body": [
-      "At event 1 the graph proposes 20 neighbours. Twelve have enough common timing observations to constrain relocation. At event 2 the graph proposes 15 neighbours and none has sufficient support."
+      "A pair needs six shared station–phase timings. DYSA P counts once when both events have usable P times at DYSA with the same reference. Events 5 and 6 share 12 timings across the network."
     ],
     "rows": [
       [
-        "Iceland event",
-        "Candidate neighbours",
-        "Neighbours supplying DD observations"
+        "Event ID",
+        "Pairs selected with mutual = true",
+        "Pairs used in local DD"
       ],
       [
         "1",
@@ -446,27 +449,43 @@ export const slides = [
     "section": "11:05   /   From timing graphs to locations"
   },
   {
-    "title": "Station directions separate a position change from a clock change",
-    "lead": "A later origin delays a predicted arrival at every station by the same amount. A small displacement toward one station and away from another changes their travel times with opposite signs.",
-    "kind": "equation",
-    "notes": "For a source moving toward a stationary receiver the path shortens, so the travel time decreases. The numerical scale here illustrates a first derivative, not a fitted Iceland displacement. Depth can trade off with origin time when station directions and take-off angles sample a narrow range.",
+    "title": "How two stations distinguish a later origin from a shift east",
+    "lead": "Place one earthquake between two stations on an east–west line. Change one thing at a time and compare each arrival with its original prediction.",
+    "kind": "timing-shift",
+    "notes": "The diagram uses a straight line in a uniform medium with two fixed receivers. Distances are schematic. An origin-time change adds equally to both predicted arrivals. An eastward displacement lengthens the western path and shortens the eastern one. At other station azimuths the first-order change depends on the projection of the displacement onto the travel-time gradient. Poor station coverage can leave position and origin time difficult to separate.",
     "body": [
-      "In a simple local approximation, a 100 m shift along a P ray with a 6 km/s speed changes travel time by about 17 ms. A station roughly perpendicular to that shift is much less sensitive."
+      "At a P speed of 6 km/s, the extra 100 m to the west station takes 0.017 s. The path to the east station shortens by the same distance."
     ],
-    "equation": "Travel-time change ≈ along-ray displacement away from the station / wave speed",
     "section": "11:05   /   From timing graphs to locations",
-    "sources": []
+    "sources": [],
+    "rows": [
+      [
+        "Change to the earthquake",
+        "Arrival at the west station",
+        "Arrival at the east station"
+      ],
+      [
+        "Origin 17 ms later, same position",
+        "17 ms later",
+        "17 ms later"
+      ],
+      [
+        "100 m east, same origin time",
+        "About 17 ms later",
+        "About 17 ms earlier"
+      ]
+    ]
   },
   {
-    "title": "The local DD problem solves for small location changes",
-    "lead": "At the current locations, subtract the predicted difference from the observed θ difference. The result is a residual in seconds. A linear approximation relates this residual to changes in the two events.",
+    "title": "Local DD adjusts both position and origin time",
+    "lead": "For events 5 and 6 at DYSA P, DDSync gives +26.85 ms. Their prelocations and origin-time corrections predict +29.84 ms. The residual is observed minus predicted, or −2.99 ms.",
     "kind": "equation",
-    "notes": "GraphSplit computes local travel-time derivatives at the current trial locations, solves many coupled rows, updates the hypocentres and origin times, then recomputes the travel times. The travel-time gradient for each endpoint generally differs. The signs follow the i-minus-j orientation.",
+    "notes": "The displayed residual comes from the supplied Saturday baseline before the first DD update. The two offsets in theta_Z7.DYSA_P.txt give 26.851472 ms. GraphSplit’s travel-time table and the prelocation shifts give a prediction of 29.83818 ms, including the origin corrections. The prediction exceeds the fitted observation by 2.98671 ms. Position and origin time are unknowns for both events. One row cannot determine them all. Other stations and events supply additional equations. The common origin-time shift also cancels, so relative timing needs a frame constraint. The global fit can reduce the overall misfit while a single residual grows.",
     "body": [
-      "δx is a small three-dimensional displacement. ∇T is the change of travel time per metre near the source. Their dot product gives seconds.",
-      "Each row involves only the two event locations and their two origin-time corrections."
+      "Position term. Moving either earthquake changes its travel time to this station. The gradient ∇T converts a small 3-D displacement δx into a time change.",
+      "Origin-time term. δτᵢ and δτⱼ shift the two origins. GraphSplit fits all the pair and station equations together, updates the events and recalculates their travel times."
     ],
-    "equation": "residual ≈ ∇Tᵢ · δxᵢ − ∇Tⱼ · δxⱼ + δτᵢ − δτⱼ",
+    "equation": "rᵢⱼ  ≈  (∇Tᵢ · δxᵢ − ∇Tⱼ · δxⱼ)  +  (δτᵢ − δτⱼ)",
     "citation": [
       {
         "text": "Waldhauser & Ellsworth (2000). A double-difference earthquake location algorithm. BSSA 90, 1353–1368.",
@@ -480,26 +499,26 @@ export const slides = [
     "section": "11:05   /   From timing graphs to locations"
   },
   {
-    "title": "Where hypoDD, GrowClust and GraphSplit differ",
-    "lead": "All three use differential arrival times to improve relative locations. The principal difference is how observations and event pairs enter the location updates.",
+    "title": "How hypoDD, GrowClust and GraphSplit use event pairs",
+    "lead": "All three use arrival-time differences at shared stations to estimate relative earthquake locations.",
     "kind": "table",
-    "notes": "hypoDD can combine pick-based and correlation-based differential times with configurable weights. GrowClust uses a robust grid search over relative offsets of candidate clusters and accepts merges according to support and fit criteria. GraphSplit’s extra upstream timing fit allows a local row even without a direct measurement for that pair; all three methods depend on timing data, a travel-time model and sufficient geometry.",
+    "notes": "hypoDD can combine pick-based and waveform-based differences. GrowClust uses timing misfits and support when deciding whether to merge. GraphSplit can form the difference between two fitted times when both events share a reference. A direct waveform comparison for that particular pair is unnecessary at that station. This describes the procedures used by each method.",
     "rows": [
       [
         "Method",
-        "How locations are updated"
+        "How the method uses the timing measurements"
       ],
       [
         "hypoDD",
-        "Linearizes predicted travel-time differences around trial hypocentres and solves jointly for corrections to the event locations and origin times."
+        "Fits measured time differences for linked earthquake pairs. It solves jointly for changes to their positions and origin times."
       ],
       [
         "GrowClust",
-        "Ranks event pairs by waveform similarity and searches for relative shifts as nearby events or clusters merge."
+        "Starts with pairs that have similar waveforms. It searches for relative positions as it joins events and clusters."
       ],
       [
         "GraphSplit",
-        "Fits star differences from DDSync, constructs a new local event graph, and jointly fits the supported differences on its edges."
+        "First fits each event’s time relative to its DDSync reference. It then fits time differences between nearby earthquakes selected from those first locations."
       ]
     ],
     "citation": [
@@ -510,6 +529,10 @@ export const slides = [
       {
         "text": "Trugman & Shearer (2017). GrowClust: A hierarchical clustering algorithm for relative earthquake relocation. SRL 88, 379–391.",
         "url": "https://doi.org/10.1785/0220160188"
+      },
+      {
+        "text": "Heimisson (2026). GraphSplit. ESS Open Archive, v1.",
+        "url": "https://doi.org/10.22541/essoar.15009811/v1"
       }
     ],
     "sources": [
@@ -542,17 +565,17 @@ export const slides = [
   {
     "kind": "handoff",
     "title": "Open Start Here for the Saturday lab",
-    "lead": "Open the extracted Saturday folder and double-click START_HERE.html. You can use the ready field measurements immediately.",
+    "lead": "In the extracted Saturday folder, double-click START_HERE.html. Keep the guide open beside your terminal.",
     "body": [
-      "Run DDSync. In the same terminal, run GraphSplit. The guide shows the two commands and where each result appears.",
-      "Open Catalogues.html to view the Iceland example. The guide shows how to load your starting catalogue and both relocated catalogues.",
-      "At 14:05, return to slide 27 with the catalogue viewer open."
+      "Before lunch, run run_ddsync.jl with sync.toml. Open the theta and thetastd folders in results.",
+      "After lunch, run run_graphsplit.jl with DD.toml. Open Catalogues.html and select the input, prelocation and local DD catalogues.",
+      "At 14:05, return to slide 27 with the viewer open."
     ],
     "link": {
-      "text": "Saturday lab guide on GitHub",
-      "url": "https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md"
+      "text": "Open the local Saturday lab guide",
+      "url": "START_HERE.html"
     },
-    "notes": "Leave this slide up throughout the lab and lunch. Participants can use the completed reference at once if Julia is unavailable. Point out the one folder that contains workshop.jl before introducing the terminal.",
+    "notes": "Use the two complete, copyable native commands in the local guide. Before typing, show the folder with sync.toml, DD.toml, inputs and software. Participants may open the completed reference example while Julia starts.",
     "section": "12:00   /   Guided Saturday lab"
   },
   {
@@ -561,7 +584,7 @@ export const slides = [
     "image": "catalogue_viewer.png",
     "lead": "The viewer opens with the completed reference run. Each symbol marks one earthquake at one stage. Initially, all three layers show the same 57 DD-supported event IDs.",
     "body": [
-      "The left panel looks down on the epicentres. The right panel projects the same earthquakes onto an east–west vertical plane. The triangles mark preliminary locations."
+      "The left panel shows epicentres. The right panel shows depth along an east–west section. Triangles mark prelocations from GraphSplit’s first fit. Filled circles mark the local DD locations."
     ],
     "notes": "Return from the guide with the browser visible. The viewer loads three native text catalogues. Use Open files from a different run to switch from the built-in reference to a newly calculated solution.",
     "section": "14:05   /   Reading the Iceland results"
@@ -569,27 +592,27 @@ export const slides = [
   {
     "kind": "table",
     "title": "What each file adds to the solution",
-    "lead": "Open the folder runs/baseline created by the two commands. The supplied reference folder contains completed outputs in the same layout.",
+    "lead": "Open results in your Saturday folder. DDSync writes the timing files there. GraphSplit writes its two location catalogues in results/graphsplit_output.",
     "rows": [
       [
         "Product",
-        "What the student sees"
+        "What to open"
       ],
       [
         "sync_metrics.txt",
-        "Counts and timing scatter for each station and phase."
+        "Timing counts and fit statistics by station and phase."
       ],
       [
         "theta/ and thetastd/",
-        "One relative time per supported event, together with its reference ID and timing uncertainty."
+        "Fitted times relative to each reference earthquake, and their uncertainties."
       ],
       [
         "graphsplit_output/",
-        "Preliminary and DD catalogues, observation counts by event and the solver history."
+        "catalog_preloc_filt.txt and catalog_dd_filt.txt give the events used in each location fit."
       ]
     ],
     "body": [],
-    "notes": "Input files and a private copy of the configuration also live in the working run folder. The reference folder stores the scientific output files needed to follow the examples.",
+    "notes": "The four source files are in inputs. The two root TOMLs show the settings students used. The supplied reference folder contains the completed timing files and GraphSplit output for comparison.",
     "section": "14:05   /   Reading the Iceland results"
   },
   {
@@ -700,7 +723,7 @@ export const slides = [
         "Equations used"
       ],
       [
-        "Preliminary location",
+        "Prelocation",
         "65",
         "745 reference-to-event observations"
       ],
@@ -717,15 +740,36 @@ export const slides = [
     "section": "14:05   /   Reading the Iceland results"
   },
   {
-    "kind": "figure",
-    "title": "Candidate neighbours and measured neighbours",
-    "image": "field_degrees.png",
-    "lead": "The horizontal axis counts neighbours nominated by position. The vertical axis counts neighbours with enough shared timing observations to enter DD. Larger dots represent more earthquakes with the same two counts.",
+    "kind": "table",
+    "title": "Why event 3 is missing from the local DD catalogue",
+    "lead": "GraphSplit used 15 observations to prelocate event 3. With mutual = true, three nearby earthquakes qualified by distance for comparison with event 3.",
     "body": [
-      "Earthquake 2 has 15 geometric neighbours and zero DD neighbours. Event 5 has 20 geometric neighbours and 18 DD neighbours."
+      "Local DD needs six shared timings for a single pair (minimum_observations_per_pair = 6). None of the three pairs reaches six."
     ],
-    "notes": "Use the two corresponding rows in catalog_dd_graphmeta.csv. The geometry degree can remain large when there are too few usable data at common stations.",
-    "section": "14:05   /   Reading the Iceland results"
+    "notes": "The 15 prelocation observations compare event 3 with DDSync reference events. Local DD compares event 3 with individual nearby earthquakes. For example, Z7.DYSA S counts once because both earthquakes have a usable S-wave time at that station relative to the same reference. GraphSplit checked the supplied Iceland theta and thetastd files for each pair, including minimum_theta_degree = 2. The table counts shared rows before the six-observation minimum is applied. In catalog_dd_graphmeta.csv the row for event 3 has geometry_degree = 3, dd_pair_degree = 0 and relocation_used = 0. The original event and its prelocation remain in their respective catalogues.",
+    "section": "14:05   /   Reading the Iceland results",
+    "rows": [
+      [
+        "Earthquake pair",
+        "Usable station–phase timings shared by the pair",
+        "Count"
+      ],
+      [
+        "3 and 2",
+        "Z7.DYSA S, Z7.FLUR S, Z7.KVER P",
+        "3"
+      ],
+      [
+        "3 and 81",
+        "Z7.DYSA P, Z7.KATT S, Z7.KVER P",
+        "3"
+      ],
+      [
+        "3 and 91",
+        "None",
+        "0"
+      ]
+    ]
   },
   {
     "kind": "figure",
@@ -928,11 +972,11 @@ export const slides = [
   },
   {
     "title": "Which neighbours actually constrain event 1?",
-    "lead": "Both maps place earthquakes at their prelocations, with event 1 at the star. The graph nominates 20 nearby partners. Twelve supply the six or more common station–phase observations required in this run.",
+    "lead": "The star marks event 1. With mutual = true, 20 pairs qualify by distance (left). Of these, 12 share at least six usable station–phase timings and enter local DD (right).",
     "kind": "figure",
-    "notes": "Each connecting line is an actual edge produced by the classroom GraphSplit configuration. The displayed origin is event 1 in each panel. Gray background points are prelocations, including closer events that do not qualify. The number of timing measurements in the original DT file does not specify the number of pairs in this local graph.",
+    "notes": "Each connecting line is an actual edge produced by the Iceland run with mutual = true. The displayed origin is event 1 in each panel. Gray background points are prelocations, including closer events that do not qualify. The number of timing measurements in the original DT file does not specify the number of pairs in this local graph.",
     "body": [
-      "Candidate pairs use a distance metric that includes depth. The panels show their east and north coordinates, so two sources at different depths may plot very close together."
+      "Both maps use the same prelocations. The distance calculation includes depth, so two earthquakes close together on the map can be farther apart in three dimensions."
     ],
     "image": "sat_neighbors.png",
     "sources": [
@@ -943,50 +987,50 @@ export const slides = [
   },
   {
     "kind": "table",
-    "title": "What changes if either earthquake can nominate a neighbour?",
-    "lead": "A second run used the same locations, timings and settings. Only graph.mutual changed. At k = 20, a one-sided nomination increases the number of candidate neighbours.",
+    "title": "Comparing mutual = true and mutual = false",
+    "lead": "Both runs use neighbors = 20 under [graph] in DD.toml. Event 19 is closest to event 3. From event 19, event 3 ranks 22nd.",
     "rows": [
       [
-        "Iceland result",
-        "Mutual nomination",
-        "Either nomination"
+        "Iceland run",
+        "mutual = true",
+        "mutual = false"
       ],
       [
-        "Geometric edges",
-        "724",
-        "1,256"
+        "Distance requirement",
+        "Each earthquake is among the other’s 20 nearest.",
+        "At least one earthquake is among the other’s 20 nearest."
       ],
       [
-        "Pairs with DD observations",
+        "Events 3 and 19",
+        "Pair excluded",
+        "Pair used (9 shared timings)"
+      ],
+      [
+        "Pairs used in local DD",
         "409",
         "574"
       ],
       [
-        "DD observations",
-        "4,815",
-        "6,362"
-      ],
-      [
-        "DD-supported events",
+        "Events with local DD locations",
         "57",
         "59"
       ]
     ],
     "body": [
-      "IDs 3 and 96 gain DD support. The preliminary catalogues are identical because the rule changes the second stage."
+      "Both runs require six shared station–phase timings per pair. With mutual = false, events 3 and 96 also receive local DD locations."
     ],
-    "notes": "Independent reruns from the same input; this is not a second relocation iteration starting from the first result. See the clinic for running an individual comparison.",
+    "notes": "Both runs start from identical prelocations and DDSync times. Distances are calculated after prelocation with the depth coordinate scaled by 0.5. For the pair on this slide, the nine usable observations are Z7.DYSA P and S, and S at Z7.FLUR, Z7.KATT, Z7.NOHR, Z7.RODG, Z7.SOSU, Z7.STAM and Z7.TOHR. All nine enter the solve with mutual = false. The Iceland settings also cap each earthquake at 30 pairs selected by distance. Across the catalogue, 724 pairs qualified by distance with mutual = true and 1,256 with mutual = false. The six-observation minimum leaves 409 and 574 pairs, respectively.",
     "section": "15:10   /   Inside the two inversions"
   },
   {
     "kind": "figure",
-    "title": "How sensitive are the common locations to that rule?",
+    "title": "How far do local DD locations move when mutual changes?",
     "image": "field_sensitivity.png",
-    "lead": "Each point is one of the 57 earthquakes supported in both DD solutions. They are ranked by the three-dimensional separation of those two locations.",
+    "lead": "The plot compares mutual = true with mutual = false for the 57 earthquakes with local DD locations in both runs. Each point is the distance between the two locations for one earthquake, plotted from smallest to largest.",
     "body": [
       "The median difference is 189 m. The largest is 926 m. The robust timing RMS changes from 2.236 to 2.375 ms as the observation set grows."
     ],
-    "notes": "Horizontal median separation is 100 m; median absolute depth change is 98 m. Separate fit populations cannot establish which set of coordinates is physically more accurate.",
+    "notes": "The median horizontal separation is 100 m and the median absolute depth change is 98 m. The two runs use different sets of DD equations. These distances measure sensitivity to mutual.",
     "section": "15:10   /   Inside the two inversions"
   },
   {
@@ -1060,9 +1104,9 @@ export const slides = [
     "kind": "figure",
     "title": "Reading the iteration history",
     "image": "field_iterations.png",
-    "lead": "Each dot gives the robust RMS timing misfit at the start of an outer iteration. The left panel fits 745 preliminary observations. The right fits 4,815 DD observations.",
+    "lead": "Each dot gives the robust RMS timing misfit at the start of an outer iteration. The left panel fits 745 prelocation observations. The right fits 4,815 DD observations.",
     "body": [
-      "The last recorded RMS is 3.53 ms at preliminary iteration 38 and 2.24 ms at DD iteration nine. Evaluate the trend within each panel. The observation sets and weights differ between panels."
+      "The last recorded RMS is 3.53 ms at prelocation iteration 38 and 2.24 ms at DD iteration nine. Evaluate the trend within each panel. The observation sets and weights differ between panels."
     ],
     "notes": "The table solver_history.csv also gives the size of the last update in metres and seconds. Model fit, stopping criteria, event support and the geological pattern all matter in interpreting the output. The RMS is a weighted aggregate. Weight changes between iterations can also alter its value. Smaller scatter in the fitted observations does not establish a more accurate absolute position. Independent arrival data, known source locations or sensitivity to the velocity model offer complementary checks.",
     "section": "15:10   /   Inside the two inversions"
@@ -1175,7 +1219,7 @@ export const slides = [
     "body": [
       "The Iceland input files and reference solution are available throughout the clinic."
     ],
-    "notes": "Keep this slide on screen while participants choose their questions. The remaining pages are individual references for the facilitator. No task or submission is required. Participants without their own observations can use the Iceland files or examine the one-way nomination example."
+    "notes": "Keep this slide on screen while participants choose their questions. The remaining pages are individual references for the facilitator. No task or submission is required. Participants without their own observations can use the Iceland files or examine the Iceland run with mutual = false."
   },
   {
     "kind": "table",
@@ -1204,19 +1248,19 @@ export const slides = [
         "The original event name for each numbered earthquake."
       ]
     ],
-    "notes": "You can show the Iceland files in inputs. In this kit the three GraphSplit inputs come from the same DDCorr experiment and the original event names are retained in the fourth file. Select the entire result directory using --from. Unrelated catalogues with overlapping numbers cannot be combined by ID."
+    "notes": "Choose all four files from the same completed DDCorr run. Put them together in the inputs folder of a fresh Saturday copy. The event-ID map preserves the original event names for interpretation."
   },
   {
     "kind": "code",
-    "title": "Keep your Friday run in a separate folder",
-    "lead": "From the Saturday folder, replace the quoted text below with the path to your completed DDCorr result. Use the same run name for both stages.",
+    "title": "Run both programs on your own event pairs",
+    "lead": "Extract a fresh Saturday folder for your dataset. Put the four DDCorr files in inputs. Open a terminal in the folder with sync.toml and DD.toml.",
     "section": "16:00   /   Open catalogue clinic",
-    "codeLabel": "Commands for a different Iceland correlation run",
-    "command": "julia --threads=2 workshop.jl sync --from \"PATH TO RESULT\" --run friday\njulia --threads=2 workshop.jl relocate --run friday",
+    "codeLabel": "Run DDSync first, then GraphSplit",
+    "command": "julia --threads=2 software/DDSync/DDSyncJulia/run_ddsync.jl sync.toml\njulia --threads=2 software/GraphSplit.jl/run_graphsplit.jl DD.toml",
     "body": [
-      "The output is in runs/friday. For a study in another region, add --config with your prepared configuration folder to the first command."
+      "For another region, set up config/vm.txt and the lookup-table bounds in DD.toml first. Open the new catalogues under results/graphsplit_output."
     ],
-    "notes": "The first command copies the four measurements and metadata files and three settings/model files to the new experiment. The relocate stage then uses those copies. Spaces in file paths are supported when the path is quoted. The reference and earlier run folders are available for comparison."
+    "notes": "These are the native scripts bundled in software. Use the first line to generate the fitted times and timing uncertainties for the selected data. The second line reads those results to run both GraphSplit stages."
   },
   {
     "kind": "figure",
@@ -1225,7 +1269,7 @@ export const slides = [
     "section": "16:00   /   Open catalogue clinic",
     "image": "clinic_velocity_model.png",
     "body": [
-      "Prepare a copy of config for another region. Replace vm.txt and set the lookup depth range and distance margin in DD.toml for the station and earthquake distribution."
+      "In a fresh copy for your region, put the velocity model in config/vm.txt. Check its units and the depth and distance coverage in DD.toml. GraphSplit builds the table for that experiment."
     ],
     "notes": "The model shown comes from the local Bárðarbunga relocation work. Shallow velocities matter because all rays end at the stations. A model must represent the region and cover the source and receiver depths. A good fit to relative times alone cannot validate the chosen model. Absolute model agreement with the S1 catalogue has not been established. The same lookup is reused within a run. Do not bring an old lookup table into a new model experiment."
   },
@@ -1264,12 +1308,12 @@ export const slides = [
     "section": "16:00   /   Open catalogue clinic",
     "rows": [
       [
-        "Iceland baseline",
+        "Iceland, mutual = true",
         "Event 1",
         "Event 3"
       ],
       [
-        "Geometric neighbours",
+        "Pairs selected by distance",
         "20",
         "3"
       ],
@@ -1279,7 +1323,7 @@ export const slides = [
         "15"
       ],
       [
-        "Pairs carrying DD equations",
+        "Pairs used in local DD",
         "12",
         "0"
       ],
@@ -1290,40 +1334,40 @@ export const slides = [
       ]
     ],
     "body": [
-      "Event 3 appears in the preliminary filtered catalogue. It has no supported row in the final filtered catalogue."
+      "Event 3 appears in the prelocation filtered catalogue. It has no supported row in the final filtered catalogue."
     ],
-    "notes": "geometry_degree is the candidate degree, dd_pair_degree the count of accepted DD neighbours. prelocation_used and relocation_used are the final use flags. Event 3 is a particularly clear demonstration of a preliminary solution with no final DD support. Use *_filt.txt when discussing solved locations. The full catalogue can retain coordinates carried through for unsupported events."
+    "notes": "In catalog_dd_graphmeta.csv, geometry_degree counts partners selected by distance. dd_pair_degree counts partners that contributed timing equations. prelocation_used and relocation_used record whether the earthquake was used in each fit. Event 3 has prelocation support and no local DD equations."
   },
   {
     "kind": "code",
-    "title": "Try the other neighbour rule on the same observations",
-    "lead": "Copy the config folder to config-one-way. In its existing [graph] section in DD.toml, change mutual to false and keep neighbors at 20.",
+    "title": "Rerun GraphSplit with mutual = false",
+    "lead": "Copy DD.toml to DD_mutual_false.toml. In the copy, set mutual = false under [graph] and output_dir = \"results/graphsplit_mutual_false\" under [io].",
     "section": "16:00   /   Open catalogue clinic",
-    "command": "julia --threads=2 workshop.jl sync --run one-way --config config-one-way\njulia --threads=2 workshop.jl relocate --run one-way",
-    "codeLabel": "An independent comparison with the Iceland baseline",
+    "command": "julia --threads=2 software/GraphSplit.jl/run_graphsplit.jl DD_mutual_false.toml",
+    "codeLabel": "Run from the folder containing DD_mutual_false.toml",
     "body": [
-      "The second run starts from the same input catalogue. A pair can enter the candidate graph if either earthquake selects the other."
+      "This run reuses the DDSync times and travel-time table. The results for mutual = true are in results/graphsplit_output."
     ],
-    "notes": "This experiment holds the velocity model, picks, observation requirements and geometry parameters fixed, except for mutual. The handout logs and input copies are preserved by the named-run design. The native code rebuilds the same prelocation and its fitted catalogue is identical in this example. The candidate nomination is not itself a timing observation."
+    "notes": "Both runs produce the same prelocations. GraphSplit uses mutual when selecting pairs after prelocation. Only GraphSplit needs to run again."
   },
   {
     "kind": "table",
-    "title": "How many new pairs actually constrain locations?",
-    "lead": "With either-direction nominations the Iceland run gains 532 candidate pairs. Only 165 additional pairs contribute to the DD solve.",
+    "title": "Iceland results for the two values of mutual",
+    "lead": "Changing mutual from true to false adds 532 pairs by distance. Of these, 165 share the six station–phase timings required for local DD.",
     "section": "16:00   /   Open catalogue clinic",
     "rows": [
       [
-        "Iceland100, k = 20",
-        "Mutual nominations",
-        "Either nomination"
+        "Iceland, neighbors = 20",
+        "mutual = true",
+        "mutual = false"
       ],
       [
-        "Geometric candidate pairs",
+        "Pairs selected by distance",
         "724",
         "1,256"
       ],
       [
-        "Pairs with DD observations",
+        "Pairs used in local DD",
         "409",
         "574"
       ],
@@ -1333,7 +1377,7 @@ export const slides = [
         "6,362"
       ],
       [
-        "Events with DD locations",
+        "Events with local DD locations",
         "57",
         "59"
       ]
@@ -1341,35 +1385,35 @@ export const slides = [
     "body": [
       "The two additional event IDs are 3 and 96. On the 57 shared events the median three-dimensional difference between solutions is 189 m."
     ],
-    "notes": "This is a completed independent rerun that changes graph.mutual only. The preliminary locations are byte-identical. The DD residual distributions change because the equations differ. The 90th percentile of the 3-D differences was 255 m and the maximum 926 m, based on differences of GraphSplit’s local east, north and positive-down depth output in metres. These are sensitivity statistics, not errors against ground truth."
+    "notes": "The two runs differ in the [graph] setting mutual. The prelocations are byte-identical. The DD residual distributions change because the equations differ. The 90th percentile of the 3-D differences was 255 m and the maximum 926 m, based on differences of GraphSplit’s local east, north and positive-down depth output in metres. These are sensitivity statistics, not errors against ground truth."
   },
   {
     "kind": "table",
-    "title": "Open the results for the experiment you chose",
+    "title": "Open the catalogues from the run with mutual = false",
     "lead": "Open Catalogues.html and expand “Open files from a different run”. Use all three files from the same experiment, then click “Display selected files”.",
     "section": "16:00   /   Open catalogue clinic",
     "rows": [
       [
-        "File chooser",
-        "Example for runs/one-way"
+        "Viewer label",
+        "Files for mutual = false"
       ],
       [
-        "Input catalogue",
-        "catalog.txt"
+        "Input",
+        "inputs/catalog.txt"
       ],
       [
-        "Preliminary catalogue",
-        "graphsplit_output/catalog_preloc_filt.txt"
+        "Prelocation",
+        "results/graphsplit_mutual_false/catalog_preloc_filt.txt"
       ],
       [
-        "DD catalogue",
-        "graphsplit_output/catalog_dd_filt.txt"
+        "Local DD",
+        "results/graphsplit_mutual_false/catalog_dd_filt.txt"
       ]
     ],
     "body": [
       "Choose “Present in every loaded catalogue” to compare matched IDs across the three stages. The event menu and the map use the same numbers as the catalogue files."
     ],
-    "notes": "The default viewer opens with bundled reference data until the user imports a file. “Local files” confirms the switch. For an exact baseline-versus-one-way comparison, the same event IDs must be matched across two independent experiments; the table on the preceding slide uses these 57 IDs. The default three plotted layers are input, preliminary and DD from a single run."
+    "notes": "The viewer initially shows the supplied Iceland example with mutual = true. Import the files shown here to display the run with mutual = false. The three layers then show the input, prelocation and local DD catalogues for that run. “Local files” confirms the switch."
   },
   {
     "kind": "story",

@@ -16,6 +16,9 @@ anchors = [
 body = foldl(anchors; init=body) do html, (title, id)
     replace(html, "<h2>$title</h2>" => "<h2 id=\"$id\">$title</h2>")
 end
+body = replace(body,
+    "<h3>Select Julia and check the laptop</h3>" => "<h3 id=\"select-julia-and-check-the-laptop\">Select Julia and check the laptop</h3>",
+    "<h3>Complete the required laptop check for Saturday</h3>" => "<h3 id=\"complete-the-required-laptop-check-for-saturday\">Complete the required laptop check for Saturday</h3>")
 # Point to the report shipped with this code even if the waveform archive is older.
 link = "<p class=\"report\"><a href=\"../examples/download/iceland100/reference/report.html\">Open the completed Friday report in your browser</a></p>"
 body = replace(body, "<h2 id=\"reading-the-report\">" => link * "<h2 id=\"reading-the-report\">")
