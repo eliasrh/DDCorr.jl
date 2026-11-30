@@ -14,7 +14,7 @@ def save(fig,name):fig.savefig(out/name,dpi=155,bbox_inches='tight',pad_inches=.
 def cat(path):return {int(r[-1]):r for r in np.loadtxt(path,ndmin=2)}
 data=[cat(src/'catalog.txt'),cat(dd/'catalog_preloc_filt.txt'),cat(dd/'catalog_dd_filt.txt')];ids=sorted(data[-1]);la,lo=np.mean([p[6:8] for p in data[0].values()],axis=0);latkm=6371*np.pi/180;lonkm=latkm*np.cos(np.deg2rad(la))
 def xyz(c,chosen):return np.array([[(c[i][7]-lo)*lonkm,(c[i][6]-la)*latkm,c[i][8]] for i in chosen])
-coords=[xyz(c,ids) for c in data];labels=['Input','Preliminary','Double difference']
+coords=[xyz(c,ids) for c in data];labels=['Input','Prelocation','Local DD']
 xy=np.vstack(coords)
 for k,n,label in [(1,'field_stages_map.png','North (km)'),(2,'field_stages_depth.png','Depth (km)')]:
  fig,axs=plt.subplots(1,3,figsize=(12,4.0),layout='constrained',sharex=True,sharey=True)
@@ -33,7 +33,7 @@ vm=np.loadtxt(kit/'config/vm.txt');fig,ax=plt.subplots(figsize=(6.1,4.4),layout=
 for col,name,colour in [(1,'P velocity',colors[2]),(2,'S velocity',colors[1])]:ax.plot(vm[:,col],vm[:,0],'-o',ms=3,color=colour,label=name)
 ax.set(ylabel='Depth below sea level (km)',xlabel='Velocity (km/s)',ylim=(23,-3));ax.legend();ax.grid(alpha=.17);save(fig,'field_velocity.png')
 rows=list(csv.DictReader((dd/'solver_history.csv').open()));fig,axs=plt.subplots(1,2,figsize=(11,3.6),layout='constrained')
-for st,ax,label,co in [('prelocation',axs[0],'Preliminary location',colors[1]),('relocation',axs[1],'Double difference',colors[2])]:
+for st,ax,label,co in [('prelocation',axs[0],'Prelocation',colors[1]),('relocation',axs[1],'Local DD',colors[2])]:
  vals=[(int(r['outer_iteration']),float(r['robust_rms_s'])*1000) for r in rows if r['stage']==st];x,y=np.array(vals).T;ax.plot(x,y,'o-',ms=3,color=co);ax.set(xlabel='Outer iteration',ylabel='Robust RMS (ms)',title=label);ax.grid(alpha=.16)
 save(fig,'field_iterations.png')
 groups=[l.split() for l in (ref/'sync_metrics.txt').read_text().splitlines() if l.startswith('Z7.')];groups.sort(key=lambda r:r[0])
@@ -46,7 +46,7 @@ from collections import Counter
 for (x,y),m in Counter(zip(degree,support)).items():ax.scatter(x,y,s=24+8*m,c=colors[2] if y else '#a89e8d',edgecolor='white',lw=.5)
 for i,side in [(2,-1),(5,1)]:
  r=next(v for v in rows if int(v['EventID'])==i);x,y=int(r['geometry_degree']),int(r['dd_pair_degree']);ax.annotate(f'Event {i}',(x,y),xytext=(-38,12) if side<0 else (-55,6),textcoords='offset points',fontsize=11)
-ax.set(xlabel='Neighbours in the geometric graph',ylabel='Neighbours with DD observations',ylim=(-1,21),xlim=(-1,22));ax.grid(alpha=.15);save(fig,'field_degrees.png')
+ax.set(xlabel='Nearby partners by distance',ylabel='Partners used for local DD',ylim=(-1,21),xlim=(-1,22));ax.grid(alpha=.15);save(fig,'field_degrees.png')
 stations=np.genfromtxt(src/'stations.txt',dtype=None,encoding='utf8');fig,ax=plt.subplots(figsize=(7,5),layout='constrained')
 ev=xyz(data[0],list(data[0]));ax.scatter(ev[:,0],ev[:,1],s=15,color=colors[1],alpha=.75,label='100 catalogue locations')
 sx=[(r[2]-lo)*lonkm for r in stations];sy=[(r[1]-la)*latkm for r in stations]

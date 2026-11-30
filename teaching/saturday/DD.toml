@@ -1,0 +1,42 @@
+# GraphSplit settings. Read DDSync's fitted times and their uncertainties.
+[io]
+catalog_file = "inputs/catalog.txt"
+stations_file = "inputs/stations.txt"
+theta_dir = "results/theta"
+thetastd_dir = "results/thetastd"
+output_dir = "results/graphsplit_output"
+
+[run]
+prelocation = true                  # First fit times relative to each reference event. Then fit times between nearby events.
+overwrite = false                   # Stops if location catalogues already exist in output_dir.
+
+[travel_time]
+velocity_model_file = "config/vm.txt"      # Depth (km below sea level), Vp and Vs (km/s).
+table_file = "results/lookuptable/bardarbunga.gstt"
+build_geometry = "radial"           # Travel time varies with epicentral distance and depth.
+clamp_to_grid = false
+
+[lookup]
+horizontal_step_m = 125.0
+depth_step_m = 100.0
+station_depth_step_m = 100.0
+minimum_depth_km = -2.0
+maximum_depth_km = 25.0
+distance_margin_km = 15.0
+maximum_table_gib = 0.25
+threaded = true
+
+[observations]
+minimum_theta_degree = 2            # Each timing estimate needs links to at least two events.
+minimum_star_observations_per_event = 6
+minimum_observations_per_pair = 6    # A pair needs six common station-phase observations.
+
+[graph]
+neighbors = 20                      # Find the 20 nearest earthquakes to each event after prelocation.
+mutual = true                       # Each earthquake must appear in the other’s list.
+
+[gauge]
+zero_mean = "xyzt0_scaled"           # Limit a common spatial and origin-time shift of the group.
+
+[prelocation]
+max_outer_iterations = 80            # Allow the initial catalog to settle before forming nearby pairs.

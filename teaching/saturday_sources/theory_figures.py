@@ -1,7 +1,7 @@
 """Draw the scientific illustrations for the Saturday lecture from real workshop products.
 
-python theory_figures.py INPUT_DIR SYNC_DIR GRAPHSPLIT_OUTPUT ASSETS
-INPUT_DIR supplies dt.cc, catalog.txt, stations.txt, vm.txt. SYNC_DIR contains
+python theory_figures.py INPUT_DIR SYNC_DIR GRAPHSPLIT_OUTPUT ASSETS [--velocity-model MODEL]
+INPUT_DIR supplies dt.cc, catalog.txt and stations.txt. The model defaults to vm.txt there. SYNC_DIR contains
 theta and thetastd. The optional Cahuilla figure is credited separately.
 """
 import argparse
@@ -18,6 +18,7 @@ from matplotlib.lines import Line2D
 
 p=argparse.ArgumentParser(description=__doc__)
 for k in ["inputs","sync","dd","out"]:p.add_argument(k,type=Path)
+p.add_argument("--velocity-model",type=Path,help="GraphSplit velocity model specified in DD.toml")
 a=p.parse_args(); a.out.mkdir(parents=True,exist_ok=True)
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':13,'axes.spines.right':False,'axes.spines.top':False,'axes.titleweight':'bold','axes.titlelocation':'left','axes.titlesize':15,'axes.labelsize':14,'xtick.labelsize':12,'ytick.labelsize':12,'text.color':'#1e3938','axes.labelcolor':'#1e3938','xtick.color':'#394c4b','ytick.color':'#394c4b','axes.edgecolor':'#81918c','legend.frameon':False})
 ink='#183d3c';blue='#186c69';light='#99c5b5';red='#ac512e';gray='#9ca9a3';yellow='#e3ab5d'
@@ -94,7 +95,7 @@ for i in (1,4):
  row=dd[dd[:,0]==i][0];ax.scatter(row[3],row[1]*1000,s=85,c=red);ax.annotate(f'Event {i}',(row[3],row[1]*1000),xytext=(6,6),textcoords='offset points',size=12)
 ax.set(xlabel='Retained links incident on event · DYSA P',ylabel='Formal timing uncertainty (ms)')
 save(f,'uncertainty')
-vm=np.loadtxt(a.inputs/'vm.txt')
+vm=np.loadtxt(a.velocity_model or a.inputs/'vm.txt')
 f,axs=panel(10.5,4.4,2)
 ax=axs[0];xmin,xmax=64.77,-16.91
 for nm in ('KVER','DYSA','FLUR'):
@@ -140,7 +141,7 @@ for n,ax in enumerate(axs):
   ii,jj=int(row['i']),int(row['j']);x0,y0=prexy[ii];x1,y1=prexy[jj];ax.plot([x0-cx,x1-cx],[y0-cy,y1-cy],color=red if n==1 else gray,lw=1.6,zorder=2)
   other=jj if ii==1 else ii; ax.scatter(*(prexy[other]-prexy[1]),s=45,color=blue,zorder=3)
  ax.scatter(col[:,0]-cx,col[:,1]-cy,s=12,color='#c8ceca',alpha=.65,zorder=1);ax.scatter(0,0,marker='*',s=180,edgecolor='white',lw=.7,c=red,zorder=5)
- ax.set(xlabel='East of event 1 (km)',ylabel='North of event 1 (km)',title=f'{len(chosen)} '+('candidate neighbours' if n==0 else 'neighbours supplying DD times'),xlim=(-.31,.31),ylim=(-.31,.31),aspect='equal')
+ ax.set(xlabel='East of event 1 (km)',ylabel='North of event 1 (km)',title=f'{len(chosen)} '+('pairs with mutual = true' if n==0 else 'pairs used in local DD'),xlim=(-.31,.31),ylim=(-.31,.31),aspect='equal')
 save(f,'neighbors')
 f,ax=panel(9.4,3.65)
 for i in [44,45]:

@@ -18,4 +18,4 @@ Extract the instructor’s `Iceland100.zip` alongside `DDCorr.jl`. If you have a
 
 ## Saturday · DDSync and GraphSplit
 
-The [Saturday lab](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md) starts with ready-to-use measurements from the same 100 Iceland earthquakes. A full GitHub download includes it in `teaching/saturday`. If you are using the separate Saturday ZIP, extract it and double-click `START_HERE.html`. The folder also contains the editable PowerPoint, both Julia programs and the offline catalogue viewer.
+Before class, complete the [required laptop check for both workshop days](docs/START_HERE.md#before-class). On Saturday, run DDSync’s `run_ddsync.jl` with `sync.toml`, then GraphSplit’s `run_graphsplit.jl` with `DD.toml`. The lab includes the measurements from 100 Iceland earthquakes, links to both projects on GitHub and an offline catalogue viewer. In the full download, open `teaching/saturday/START_HERE.html`. In the separate Saturday ZIP, open `Saturday/START_HERE.html`. [Saturday lab guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md)
