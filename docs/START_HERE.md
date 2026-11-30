@@ -60,7 +60,7 @@ Workshop/
 
 In an extracted copy, double-click **docs → START_HERE.html** to follow this guide offline. Keep the terminal in the code folder for the commands below.
 
-**Also attending Saturday?** The full GitHub download includes DDSync, GraphSplit and ready-made differential times. To check both stages before class, run the two lines below from the same code folder. They use the included Iceland measurements and a separate run named `laptop-check`. If you received separate Friday and Saturday ZIPs, use the [Saturday guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md) in the Saturday folder.
+**For Saturday?** The full GitHub download includes DDSync, GraphSplit and ready-made differential times. To check both stages before class, run the two lines below from the same code folder. They use the included Iceland measurements and a separate run named `laptop-check`. If you received separate Friday and Saturday ZIPs, use the [Saturday guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md) in the Saturday folder.
 
 ```sh
 julia --threads=2 teaching/saturday/workshop.jl sync --run laptop-check
