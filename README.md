@@ -4,7 +4,7 @@ DDCorr compares P or S waveforms from pairs of earthquakes recorded at the same 
 
 **Using your own recordings?** The [DDCorr manual and complete TOML reference](docs/INPUTS_OUTPUTS.md) covers installation, preparing SAC files, choosing phase markers, every run setting, interpreting results and exporting differential times.
 
-**Preparing a workshop laptop?** Follow the [Windows, macOS or Linux setup and installation check](docs/START_HERE.md#before-class). The check installs the Julia packages, runs a small dataset with known travel times and gives you a report to open.
+**Required before the workshop.** Complete the laptop check for both days. Run DDCorr on the synthetic data, then test DDSync and GraphSplit on the supplied Iceland measurements. [Windows, macOS and Linux instructions](docs/START_HERE.md#before-class)
 
 **[Start here for the Friday lab](docs/START_HERE.md)**. In a downloaded copy, double-click `docs/START_HERE.html` to read the same guide in your browser. Run DDCorr on the synthetic SAC files, then on the supplied recordings of 100 Icelandic earthquakes. At 14:05 the class reads the real Iceland report together, follows individual P and S measurements into the output tables, and reviews how DDCorr processed those waveforms. From 16:00 to 18:00, participants can run their own SAC files or explore other Iceland station and event pairs.
 
@@ -18,4 +18,4 @@ Extract the instructor’s `Iceland100.zip` alongside `DDCorr.jl`. If you have a
 
 ## Saturday · DDSync and GraphSplit
 
-Before class, complete the [required laptop check for both workshop days](docs/START_HERE.md#before-class). On Saturday, run DDSync’s `run_ddsync.jl` with `sync.toml`, then GraphSplit’s `run_graphsplit.jl` with `DD.toml`. The lab includes the measurements from 100 Iceland earthquakes, links to both projects on GitHub and an offline catalogue viewer. In the full download, open `teaching/saturday/START_HERE.html`. In the separate Saturday ZIP, open `Saturday/START_HERE.html`. [Saturday lab guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md)
+On Saturday, run DDSync’s `run_ddsync.jl` with `sync.toml`, then GraphSplit’s `run_graphsplit.jl` with `DD.toml`. The lab includes the measurements from 100 Iceland earthquakes, links to both projects on GitHub and an offline catalogue viewer. In the full download, open `teaching/saturday/START_HERE.html`. In the separate Saturday ZIP, open `Saturday/START_HERE.html`. [Saturday lab guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md)
