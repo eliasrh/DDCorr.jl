@@ -49,7 +49,7 @@ Open `inputs/dt.cc` in a text editor. A line beginning with **#** gives two even
 julia --threads=2 software/DDSync/DDSyncJulia/run_ddsync.jl sync.toml
 ```
 
-DDSync processes each station and phase separately. When it prints **Done.**, open `results/theta/theta_Z7.DYSA_P.txt`. Its three columns are the event ID, its fitted timing offset in seconds, and the reference event ID. For P waves at DYSA, events 5 and 6 use reference 25. Their offsets are about −0.01603 s and −0.04288 s. Subtracting the second from the first gives +0.02685 s for event 5 minus event 6.
+DDSync processes each station and phase separately. When it prints **Done.**, open `results/theta/theta_Z7.DYSA_P.txt`. Its three columns are the event ID, its fitted timing offset in seconds, and the reference event ID. For P waves at DYSA, events 5 and 6 use reference 25. Their offsets are about −0.01609 s and −0.04295 s. Subtracting the second from the first gives +0.02686 s for event 5 minus event 6.
 
 **results/thetastd** contains the timing uncertainties and link counts. **results/sync_metrics.txt** summarises the fit for each station and phase. GraphSplit reads both **theta** and **thetastd**. If Julia cannot find a script or an input file, check that the terminal is in the folder containing the two TOMLs and **inputs**.
 
@@ -98,4 +98,4 @@ julia --threads=2 software/GraphSplit.jl/run_graphsplit.jl DD_mutual_false.toml
 
 With `neighbors = 20` and `mutual = true`, each earthquake must be among the other’s 20 nearest. With `mutual = false`, at least one must be among the other’s 20 nearest. Both runs require at least six shared station–phase timings per pair. Open the two filtered catalogues from `results/graphsplit_mutual_false` to see the effect.
 
-The supplied reference uses the same Iceland differential times as the current Friday lab. It was computed with the earlier sampled-lag correlation weights. A run using Friday’s fitted-lag weights can give different locations. [Sources and data notes](SOURCES.txt)
+The supplied results use the four files from Friday’s Iceland100 run. Its 7,037 P and S measurements carry the squared correlation coefficient measured at the fitted lag. Running the lab from the supplied files reproduces the catalogue shown in the viewer. [Sources and data notes](SOURCES.txt)

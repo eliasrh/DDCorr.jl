@@ -79,7 +79,7 @@ export const slides = [
   {
     "kind": "table",
     "title": "What to bring from Friday",
-    "lead": "Saturday begins with the files in the inputs folder. Anyone can follow the complete day with the supplied measurements from 100 Icelandic earthquakes.",
+    "lead": "Saturday starts with Friday’s Iceland100 results. The inputs folder contains the same measurements, fitted-lag weights, catalogue, stations and event IDs that DDCorr wrote on Friday.",
     "rows": [
       [
         "File",
@@ -140,7 +140,7 @@ export const slides = [
         "Event IDs 93 and 97, in this order."
       ],
       [
-        "Z7.DYSA  +0.2972  0.490046  P",
+        "Z7.DYSA  +0.2972  0.496445  P",
         "Station, differential time in seconds, weight and phase."
       ]
     ],
@@ -280,7 +280,7 @@ export const slides = [
     "title": "The fitted DYSA times close the loop",
     "lead": "The same three Iceland measurements have small adjustments when DDSync fits them together with the other DYSA P measurements.",
     "kind": "figure",
-    "notes": "θ₁ = +14.559942, θ₃ = −77.913583 and θ₅ = −16.029866 ms relative to event 25. The resulting differences are +92.473525, −61.883717 and +30.589808 ms. The close fit measures internal consistency. The true DYSA arrivals are not independently known.",
+    "notes": "θ₁ = +14.544818, θ₃ = −77.978351 and θ₅ = −16.088208 ms relative to event 25. The resulting differences are +92.523169, −61.890143 and +30.633026 ms. The close fit measures internal consistency. The true DYSA arrivals are not independently known.",
     "body": [
       "The fitted 1–3 and 3–5 differences add to the fitted 1–5 difference. Because the two occurrences of θ₃ cancel, this holds for every loop built from the fitted times."
     ],
@@ -292,9 +292,9 @@ export const slides = [
     "title": "A connected graph can estimate a difference that was never measured directly",
     "lead": "DYSA P has observations for 1–5 and 1–11, but none for 5–11. The common reference still permits an estimate for 5 minus 11.",
     "kind": "figure",
-    "notes": "θ₅ = −16.029866 ms and θ₁₁ = +270.2632 ms, giving approximately −286.29 ms. This is an inferred observable. There is no evidence here of a measured direct 5–11 waveform match at DYSA P; the waveforms for that pair need not be similar.",
+    "notes": "θ₅ = −16.088208 ms and θ₁₁ = +270.227992 ms, giving approximately −286.32 ms. This is an inferred observable. There is no evidence here of a measured direct 5–11 waveform match at DYSA P; the waveforms for that pair need not be similar.",
     "body": [
-      "The fitted value uses all surviving paths between these earthquakes. It carries timing information shared with those paths. Treating every possible pair as independent would overstate the available information."
+      "The fitted value uses all surviving paths between these earthquakes. It carries timing information shared with those paths."
     ],
     "image": "sat_indirect.png",
     "section": "10:00   /   Timing graphs and DDSync",
@@ -353,11 +353,11 @@ export const slides = [
   },
   {
     "title": "At DYSA, prelocation uses P times relative to event 25",
-    "lead": "Each line on the right joins an earthquake to event 25. The fitted P time, measured from each earthquake’s own catalogue origin, differs from event 25 by −16.03 ms for event 5 and −42.88 ms for event 6.",
+    "lead": "Each line on the right joins an earthquake to event 25. The fitted P time, measured from each earthquake’s own catalogue origin, differs from event 25 by −16.09 ms for event 5 and −42.95 ms for event 6.",
     "kind": "figure",
-    "notes": "The left diagram shows measured event pairs in a seven-event subset. The right shows how the fitted times can be represented by lines to one reference, a graph called a star. Positions of the dots on this diagram are schematic. In theta_Z7.DYSA_P.txt the offsets are −0.016029866 and −0.042881338 s. A positive difference means the P arrival for event 5 is later relative to its catalogue origin than the P arrival for event 6 relative to its own origin.",
+    "notes": "The left diagram shows measured event pairs in a seven-event subset. The right shows how the fitted times can be represented by lines to one reference, a graph called a star. Positions of the dots on this diagram are schematic. In theta_Z7.DYSA_P.txt the offsets are −0.016088208 and −0.042947908 s. A positive difference means the P arrival for event 5 is later relative to its catalogue origin than the P arrival for event 6 relative to its own origin.",
     "body": [
-      "For local DD, event 5 minus event 6 gives (−16.03) − (−42.88) = +26.85 ms. The shared reference cancels."
+      "For local DD, event 5 minus event 6 gives (−16.09) − (−42.95) = +26.86 ms. The shared reference cancels."
     ],
     "image": "sat_star.png",
     "section": "11:05   /   From timing graphs to locations",
@@ -478,9 +478,9 @@ export const slides = [
   },
   {
     "title": "Local DD adjusts both position and origin time",
-    "lead": "For events 5 and 6 at DYSA P, DDSync gives +26.85 ms. Their prelocations and origin-time corrections predict +29.84 ms. The residual is observed minus predicted, or −2.99 ms.",
+    "lead": "For events 5 and 6 at DYSA P, DDSync gives +26.86 ms. Their prelocations and origin-time corrections predict +29.80 ms. The residual is observed minus predicted, or −2.94 ms.",
     "kind": "equation",
-    "notes": "The displayed residual comes from the supplied Saturday baseline before the first DD update. The two offsets in theta_Z7.DYSA_P.txt give 26.851472 ms. GraphSplit’s travel-time table and the prelocation shifts give a prediction of 29.83818 ms, including the origin corrections. The prediction exceeds the fitted observation by 2.98671 ms. Position and origin time are unknowns for both events. One row cannot determine them all. Other stations and events supply additional equations. The common origin-time shift also cancels, so relative timing needs a frame constraint. The global fit can reduce the overall misfit while a single residual grows.",
+    "notes": "The displayed residual comes from the supplied Saturday baseline before the first DD update. The two offsets in theta_Z7.DYSA_P.txt give 26.85970 ms. GraphSplit’s travel-time table and the prelocation shifts give a prediction of 29.80180 ms, including the origin corrections. The prediction exceeds the fitted observation by 2.94210 ms. Position and origin time are unknowns for both events. One row cannot determine them all. Other stations and events supply additional equations. The common origin-time shift also cancels, so relative timing needs a frame constraint. The global fit can reduce the overall misfit while a single residual grows.",
     "body": [
       "Position term. Moving either earthquake changes its travel time to this station. The gradient ∇T converts a small 3-D displacement δx into a time change.",
       "Origin-time term. δτᵢ and δτⱼ shift the two origins. GraphSplit fits all the pair and station equations together, updates the events and recalculates their travel times."
@@ -584,7 +584,7 @@ export const slides = [
     "image": "catalogue_viewer.png",
     "lead": "The viewer opens with the completed reference run. Each symbol marks one earthquake at one stage. Initially, all three layers show the same 57 DD-supported event IDs.",
     "body": [
-      "The left panel shows epicentres. The right panel shows depth along an east–west section. Triangles mark prelocations from GraphSplit’s first fit. Filled circles mark the local DD locations."
+      "Read epicentres on the map at left. The middle and right panels show depth against east and north. Open circles mark input locations, triangles mark prelocations and filled circles mark local DD locations."
     ],
     "notes": "Return from the guide with the browser visible. The viewer loads three native text catalogues. Use Open files from a different run to switch from the built-in reference to a newly calculated solution.",
     "section": "14:05   /   Reading the Iceland results"
@@ -619,10 +619,10 @@ export const slides = [
     "kind": "code",
     "title": "The original DYSA P measurement",
     "lead": "The pair header in dt.cc names the two catalogue IDs. One station/phase row follows. Its time is in seconds.",
-    "command": "# 93 97 0.0\nZ7.DYSA   0.2972   0.490046   P",
+    "command": "# 93 97 0.0\nZ7.DYSA   0.2972   0.496445   P",
     "codeLabel": "dt.cc · events 93 and 97",
     "body": [
-      "The weight is the squared correlation coefficient from Friday. This DDSync configuration reads that weight directly."
+      "DDCorr measured r = 0.70458825 at the fitted lag. Squaring it gives the weight 0.496445. DDSync reads this column directly."
     ],
     "notes": "The full header marks an event pair; the following rows in the same block may refer to other stations and phases.",
     "section": "14:05   /   Reading the Iceland results"
@@ -655,19 +655,19 @@ export const slides = [
       ],
       [
         "93",
-        "+0.322104",
+        "+0.322069",
         "25"
       ],
       [
         "97",
-        "+0.024723",
+        "+0.024684",
         "25"
       ]
     ],
     "body": [
-      "Subtracting the fitted times gives +0.297381 s. The original dt.cc value was +0.2972 s. The other DYSA P measurements have shifted this estimate by about 0.18 ms."
+      "Subtracting the fitted times gives +0.297385 s. The original dt.cc value was +0.2972 s. The other DYSA P measurements have shifted this estimate by about 0.18 ms."
     ],
-    "notes": "The full fitted difference is 0.297381478 s. With the input rounded to four decimals, the fitted-minus-recorded difference for this row is +0.1815 ms.",
+    "notes": "The full fitted difference is 0.297384876 s. With the input rounded to four decimals, the fitted-minus-recorded difference for this row is +0.1849 ms.",
     "section": "14:05   /   Reading the Iceland results"
   },
   {
@@ -684,13 +684,13 @@ export const slides = [
       [
         "93",
         "25",
-        "0.147 ms",
+        "0.139 ms",
         "36"
       ],
       [
         "97",
         "25",
-        "0.146 ms",
+        "0.138 ms",
         "33"
       ],
       [
@@ -801,7 +801,7 @@ export const slides = [
     "body": [
       "The median horizontal displacement is 0.275 km. The median absolute depth change is 0.408 km. The dashed line on the right shows the median signed depth change."
     ],
-    "notes": "Absolute depth change counts both directions as a distance. The final median signed depth change is −0.266 km. Carefully distinguish a solution displacement from an error estimate.",
+    "notes": "Absolute depth change counts both directions as a distance. The final median signed depth change is −0.267 km. Carefully distinguish a solution displacement from an error estimate.",
     "section": "14:05   /   Reading the Iceland results"
   },
   {
@@ -942,9 +942,9 @@ export const slides = [
   },
   {
     "title": "Timing uncertainty depends on the paths to the reference",
-    "lead": "At DYSA P, event 1 has 40 surviving links and a fitted timing uncertainty of 0.14 ms. Event 4 has four links and an uncertainty of 0.55 ms.",
+    "lead": "At DYSA P, event 1 has 40 surviving links and a fitted timing uncertainty of 0.13 ms. Event 4 has four links and an uncertainty of 0.54 ms.",
     "kind": "figure",
-    "notes": "The quantities are formal standard deviations of relative timing potentials for the fixed weights and fitted residual scale. The reference is pinned to zero by definition. For DYSA P, sigma_hat is about 0.468 ms and the uncertainty computation uses 0.5 ms, its configured minimum assumed edge scatter. That minimum is not a lower bound on an individual event’s timing uncertainty.",
+    "notes": "The quantities are formal standard deviations of relative timing potentials for the fixed weights and fitted residual scale. The reference is pinned to zero by definition. For DYSA P, sigma_hat is about 0.478 ms and the uncertainty computation uses 0.5 ms, its configured minimum assumed edge scatter. That minimum is not a lower bound on an individual event’s timing uncertainty.",
     "body": [
       "The plot shows one point per supported non-reference event. Events with the same number of links can have different uncertainties because their link weights and routes to the reference differ."
     ],
@@ -1028,7 +1028,7 @@ export const slides = [
     "image": "field_sensitivity.png",
     "lead": "The plot compares mutual = true with mutual = false for the 57 earthquakes with local DD locations in both runs. Each point is the distance between the two locations for one earthquake, plotted from smallest to largest.",
     "body": [
-      "The median difference is 189 m. The largest is 926 m. The robust timing RMS changes from 2.236 to 2.375 ms as the observation set grows."
+      "The median difference is 189 m. The largest is 927 m. The robust timing RMS changes from 2.236 to 2.375 ms as the observation set grows."
     ],
     "notes": "The median horizontal separation is 100 m and the median absolute depth change is 98 m. The two runs use different sets of DD equations. These distances measure sensitivity to mutual.",
     "section": "15:10   /   Inside the two inversions"
@@ -1175,7 +1175,7 @@ export const slides = [
   },
   {
     "title": "Events 44 and 45 return to nearly the same location",
-    "lead": "Events 44 and 45 start 244 m apart in the Iceland catalogue. They are 1.7 m apart after prelocation and 3.0 m apart after DD.",
+    "lead": "Events 44 and 45 start 244 m apart in the Iceland catalogue. They are 1.9 m apart after prelocation and 3.1 m apart after DD.",
     "kind": "figure",
     "notes": "The final catalogue assigns 20 DD partners and 258 observation incidences to each event. The review should examine original recording times and independent station waveforms before merging, deleting or interpreting nearby events. Genuine repeaters can also be located very close together.",
     "body": [
@@ -1193,14 +1193,14 @@ export const slides = [
     "body": [
       "One cut begins six samples after the other. Inspect waveform timing at other stations and the two catalogue origins before treating these IDs as separate earthquakes."
     ],
-    "notes": "These events are flags for review. Their separation is about 1.7 m after prelocation. Examine absolute origins, waveform provenance and other stations before interpreting two nearly coincident locations as separate earthquakes.",
+    "notes": "These events are flags for review. Their separation is about 1.9 m after prelocation. Examine absolute origins, waveform provenance and other stations before interpreting two nearly coincident locations as separate earthquakes.",
     "section": "15:10   /   Inside the two inversions"
   },
   {
     "title": "An earthquake can be well timed at one station and still lack a DD location",
     "lead": "For events 93 and 97 the fitted DYSA P difference is +0.29738 s. Friday’s direct measurement was +0.2972 s. This station contributes a very consistent relative time.",
     "kind": "story",
-    "notes": "Both DYSA P timing values use reference 25. They are approximately +0.322104 and +0.024723 s. The local graph filters are applied after formation of the prelocation. Exclusion from the filtered result is about support under these settings. It is not evidence that the earthquake did not occur.",
+    "notes": "Both DYSA P timing values use reference 25. They are approximately +0.322069 and +0.024684 s. The local graph filters are applied after formation of the prelocation. Exclusion from the filtered result is about support under these settings. It is not evidence that the earthquake did not occur.",
     "body": [
       "Neither event enters the filtered local DD catalogue. Event 97 has prelocation support. Event 93 lacks even that level of support.",
       "The timing residual describes one observation. Locating an event requires enough independent information across stations, phases and local partners."
@@ -1285,11 +1285,11 @@ export const slides = [
       ],
       [
         "theta/theta_Z7.DYSA_P.txt",
-        "Event 1 has +0.014560 s relative to event 25. Event 2 has NaN in this group."
+        "Event 1 has +0.014545 s relative to event 25. Event 2 has NaN in this group."
       ],
       [
         "thetastd/std_theta_Z7.DYSA_P.txt",
-        "Event 1 has 40 retained partners and a fitted timing standard deviation of about 0.135 ms."
+        "Event 1 has 40 retained partners and a fitted timing standard deviation of about 0.127 ms."
       ],
       [
         "sync_metrics.txt",
@@ -1385,7 +1385,7 @@ export const slides = [
     "body": [
       "The two additional event IDs are 3 and 96. On the 57 shared events the median three-dimensional difference between solutions is 189 m."
     ],
-    "notes": "The two runs differ in the [graph] setting mutual. The prelocations are byte-identical. The DD residual distributions change because the equations differ. The 90th percentile of the 3-D differences was 255 m and the maximum 926 m, based on differences of GraphSplit’s local east, north and positive-down depth output in metres. These are sensitivity statistics, not errors against ground truth."
+    "notes": "The two runs differ in the [graph] setting mutual. The prelocations are byte-identical. The DD residual distributions change because the equations differ. The 90th percentile of the 3-D differences was 257 m and the maximum 927 m, based on differences of GraphSplit’s local east, north and positive-down depth output in metres. These are sensitivity statistics, not errors against ground truth."
   },
   {
     "kind": "table",
