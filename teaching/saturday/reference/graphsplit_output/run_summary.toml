@@ -29,19 +29,19 @@ stations = 11
 theta_groups = 21
 
 [prelocation]
-final_robust_rms_s = 0.003528837563522199
+final_robust_rms_s = 0.00352855267439329
 iterations = 38
 observations = 745
 
 [relocation]
-final_robust_rms_s = 0.0022361143466961865
+final_robust_rms_s = 0.0022364723376110313
 graph_components = 2
 graph_edges = 724
 iterations = 9
 observations = 4815
 
 [run]
-completed_utc = "2026-11-25T10:24:38Z"
+completed_utc = "2026-12-03T20:26:34Z"
 config_file = "DD.toml"
 
 [travel_time]

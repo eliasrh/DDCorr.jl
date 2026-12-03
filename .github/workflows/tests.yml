@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify that Saturday starts with Friday's Iceland100 outputs
+        run: python teaching/saturday_sources/check_iceland_handoff.py
       - run: python scripts/check_install.py
       - name: Run the required pre-workshop DDSync and GraphSplit laptop check
         run: |

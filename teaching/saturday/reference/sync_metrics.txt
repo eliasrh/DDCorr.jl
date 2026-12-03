@@ -34,28 +34,28 @@
 
 # STATION-PHASE OBSERVATIONS
 group               n_edges     n_kept  pruned_pct   robust_p50   robust_p05   robust_p95  frac_robust_lt_0p99     sigma_hat
-Z7.DYSA_S               806        775       3.846       1.0000       0.3021       1.0000                0.274   0.000401539
-Z7.KVER_P               546        539       1.282       1.0000       0.3625       1.0000                0.269   0.000686765
-Z7.DYSA_P               800        800       0.000       1.0000       0.5855       1.0000                0.184    0.00046809
-Z7.KATT_S               484        481       0.620       1.0000       0.3668       1.0000                0.274   0.000617472
-Z7.TOHR_P               441        430       2.494       1.0000       0.4825       1.0000                0.223   0.000706867
-Z7.SOSU_P               107        106       0.935       1.0000       0.5254       1.0000                0.151   0.000482569
-Z7.KVER_S               463        458       1.080       1.0000       0.3370       1.0000                0.262   0.000779137
-Z7.HRIM_S               228        208       8.772       1.0000       0.4026       1.0000                0.279   0.000419196
-Z7.TOHR_S               601        569       5.324       1.0000       0.1998       1.0000                0.401   0.000576474
-Z7.RODG_S               421        397       5.701       1.0000       0.3976       1.0000                0.209   0.000727976
-Z7.FLUR_S               525        495       5.714       1.0000       0.5003       1.0000                0.263   0.000552125
-Z7.HRIM_P                69         66       4.348       1.0000       0.4321       1.0000                0.288   0.000680286
-Z7.NOHR_P                82         73      10.976       1.0000       0.7450       1.0000                0.137    0.00085088
-Z7.NOHR_S               282        255       9.574       1.0000       0.3668       1.0000                0.278   0.000565592
-Z7.SOSU_S               255        232       9.020       1.0000       0.4031       1.0000                0.284    0.00072356
-Z7.STAM_S               353        330       6.516       1.0000       0.3482       1.0000                0.261   0.000579124
-Z7.MOFO_S               207        195       5.797       1.0000       0.4254       1.0000                0.226   0.000491605
-Z7.RODG_P               149        143       4.027       1.0000       0.4564       1.0000                0.238   0.000537955
+Z7.DYSA_S               806        775       3.846       1.0000       0.3028       1.0000                0.275   0.000403296
+Z7.KVER_P               546        539       1.282       1.0000       0.3671       1.0000                0.269   0.000693672
+Z7.DYSA_P               800        800       0.000       1.0000       0.6011       1.0000                0.182   0.000478321
+Z7.KATT_S               484        481       0.620       1.0000       0.3741       1.0000                0.270   0.000621955
+Z7.TOHR_P               441        430       2.494       1.0000       0.4669       1.0000                0.230   0.000689201
+Z7.SOSU_P               107        106       0.935       1.0000       0.5606       1.0000                0.179   0.000504883
+Z7.KVER_S               463        458       1.080       1.0000       0.3617       1.0000                0.255   0.000779945
+Z7.HRIM_S               228        208       8.772       1.0000       0.4039       1.0000                0.269   0.000397724
+Z7.TOHR_S               601        569       5.324       1.0000       0.1941       1.0000                0.401     0.0005655
+Z7.RODG_S               421        397       5.701       1.0000       0.4007       1.0000                0.212   0.000711762
+Z7.FLUR_S               525        495       5.714       1.0000       0.4793       1.0000                0.283   0.000539561
+Z7.HRIM_P                69         66       4.348       1.0000       0.4394       1.0000                0.303   0.000680914
+Z7.NOHR_P                82         73      10.976       1.0000       0.7276       1.0000                0.151   0.000831326
+Z7.NOHR_S               282        255       9.574       1.0000       0.3008       1.0000                0.306   0.000488824
+Z7.SOSU_S               255        232       9.020       1.0000       0.4549       1.0000                0.246   0.000791022
+Z7.STAM_S               353        330       6.516       1.0000       0.3494       1.0000                0.264   0.000574867
+Z7.MOFO_S               207        195       5.797       1.0000       0.4406       1.0000                0.226   0.000489158
+Z7.RODG_P               149        143       4.027       1.0000       0.4837       1.0000                0.231    0.00057171
 Z7.MOFO_P                12          0     100.000          NaN          NaN          NaN                  NaN           NaN
-Z7.STAM_P               111        111       0.000       1.0000       0.4371       1.0000                0.279   0.000540362
-Z7.KATT_P                44         43       2.273       1.0000       0.3773       1.0000                0.349   0.000432192
-Z7.FLUR_P                51         30      41.176       1.0000       0.6521       1.0000                0.133   0.000990494
+Z7.STAM_P               111        111       0.000       1.0000       0.4301       1.0000                0.279   0.000538039
+Z7.KATT_P                44         43       2.273       1.0000       0.3971       1.0000                0.326    0.00047758
+Z7.FLUR_P                51         30      41.176       1.0000       0.6388       1.0000                0.133   0.000980931
 
 # OVERALL
 overall_edges=7037
@@ -93,136 +93,136 @@ pseudo_components_used=0
 # max_rel_se is the pre-repair diagnostic, not the error of exact repairs; scales are seconds.
 # std_component group=Z7.DYSA_S ref=13 nodes=67 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000401539 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000403296 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=66 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.KVER_P ref=15 nodes=64 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000686765 sigma_std=0.000686765 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000693672 sigma_std=0.000693672 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=63 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.DYSA_P ref=25 nodes=56 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.00046809 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000478321 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=55 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.KATT_S ref=12 nodes=61 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000617472 sigma_std=0.000617472 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000621955 sigma_std=0.000621955 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=60 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.TOHR_P ref=13 nodes=48 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000706867 sigma_std=0.000706867 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000689201 sigma_std=0.000689201 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=47 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.SOSU_P ref=70 nodes=35 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000482569 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000504883 sigma_std=0.000504883 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=34 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.KVER_S ref=46 nodes=52 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.00079264 sigma_std=0.00079264 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000801028 sigma_std=0.000801028 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=51 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.KVER_S ref=71 nodes=16 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000765635 sigma_std=0.000765635 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000758863 sigma_std=0.000758863 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=15 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.HRIM_S ref=73 nodes=43 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000419196 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000397724 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=42 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.TOHR_S ref=78 nodes=59 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000576474 sigma_std=0.000576474 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.0005655 sigma_std=0.0005655 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=58 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.RODG_S ref=67 nodes=25 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000695911 sigma_std=0.000695911 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000658325 sigma_std=0.000658325 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=24 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.RODG_S ref=14 nodes=29 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000760041 sigma_std=0.000760041 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.0007652 sigma_std=0.0007652 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=28 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.FLUR_S ref=68 nodes=55 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000552125 sigma_std=0.000552125 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000539561 sigma_std=0.000539561 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=54 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.HRIM_P ref=20 nodes=18 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000680286 sigma_std=0.000680286 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000680914 sigma_std=0.000680914 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=17 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.NOHR_P ref=20 nodes=18 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.00085088 sigma_std=0.00085088 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000831326 sigma_std=0.000831326 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=17 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.NOHR_S ref=20 nodes=23 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000649326 sigma_std=0.000649326 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000517797 sigma_std=0.000517797 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=22 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.NOHR_S ref=77 nodes=26 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000481857 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000459851 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=25 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.SOSU_S ref=20 nodes=23 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000909455 sigma_std=0.000909455 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.00096063 sigma_std=0.00096063 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=22 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.SOSU_S ref=67 nodes=20 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000537666 sigma_std=0.000537666 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000621415 sigma_std=0.000621415 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=19 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.STAM_S ref=20 nodes=27 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.00081003 sigma_std=0.00081003 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000806816 sigma_std=0.000806816 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=26 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.STAM_S ref=67 nodes=21 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000348218 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000342918 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=20 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.MOFO_S ref=20 nodes=17 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000473083 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000460821 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=16 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.MOFO_S ref=70 nodes=20 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000510127 sigma_std=0.000510127 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000517496 sigma_std=0.000517496 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=19 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.RODG_P ref=70 nodes=29 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000537955 sigma_std=0.000537955 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.00057171 sigma_std=0.00057171 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=28 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.STAM_P ref=82 nodes=35 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000540362 sigma_std=0.000540362 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000538039 sigma_std=0.000538039 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=34 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.KATT_P ref=20 nodes=18 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000432192 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.00047758 sigma_std=0.0005 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=17 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 
 # std_component group=Z7.FLUR_P ref=14 nodes=15 method=exact
 #   reason=requested probes=0 max_rel_se=NaN
-#   sigma_hat=0.000990494 sigma_std=0.000990494 repair_attempted=0 repaired_nodes=0
+#   sigma_hat=0.000980931 sigma_std=0.000980931 repair_attempted=0 repaired_nodes=0
 #   exact_nodes=14 hutch_converged=0 cholesky_converged=0 cholesky_unconverged=0 unconverged_nodes=0 fallback_nodes=0
 

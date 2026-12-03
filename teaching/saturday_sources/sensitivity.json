@@ -8,9 +8,9 @@
     "geometry_components": 2,
     "used_pairs": 409,
     "dd_observations": 4815,
-    "dd_rms_ms": 2.2361143466961866,
+    "dd_rms_ms": 2.236472337611031,
     "dd_outer_iters": 9,
-    "preloc_rms_ms": 3.528837563522199,
+    "preloc_rms_ms": 3.52855267439329,
     "preloc_iters": 38
   },
   "either": {
@@ -22,9 +22,9 @@
     "geometry_components": 1,
     "used_pairs": 574,
     "dd_observations": 6362,
-    "dd_rms_ms": 2.375295567073709,
+    "dd_rms_ms": 2.375475652453796,
     "dd_outer_iters": 11,
-    "preloc_rms_ms": 3.528837563522199,
+    "preloc_rms_ms": 3.52855267439329,
     "preloc_iters": 38
   },
   "common_dd_ids": 57,
@@ -34,19 +34,19 @@
   ],
   "lost_ids": [],
   "horizontal_difference_m": {
-    "median": 100.1907157189514,
-    "p90": 139.3765426788782,
-    "maximum": 341.90898877297485
+    "median": 100.25933845522219,
+    "p90": 139.46764587888785,
+    "maximum": 341.9690297915197
   },
   "abs_depth_difference_m": {
-    "median": 97.73515099999997,
-    "p90": 234.40696039999997,
-    "maximum": 860.264267
+    "median": 97.71008699999999,
+    "p90": 234.85028499999999,
+    "maximum": 861.208209
   },
   "spatial_difference_m": {
-    "median": 188.6000599381527,
-    "p90": 255.4944489206738,
-    "maximum": 925.7193773929579
+    "median": 188.66445296954566,
+    "p90": 256.6703527439886,
+    "maximum": 926.6187978805206
   },
   "preloc_files_identical": true
 }
