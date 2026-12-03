@@ -622,7 +622,7 @@ export const slides = [
     "command": "# 93 97 0.0\nZ7.DYSA   0.2972   0.496445   P",
     "codeLabel": "dt.cc · events 93 and 97",
     "body": [
-      "DDCorr measured r = 0.704588 at the fitted lag. Squaring it gives the weight 0.496445. DDSync reads this column directly."
+      "DDCorr measured r = 0.70458825 at the fitted lag. Squaring it gives the weight 0.496445. DDSync reads this column directly."
     ],
     "notes": "The full header marks an event pair; the following rows in the same block may refer to other stations and phases.",
     "section": "14:05   /   Reading the Iceland results"
