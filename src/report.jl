@@ -180,6 +180,10 @@ function make_report(out,events,groups,rows,cfg)
         if fitted
             print(io,"""<p>$score_note Peak acceptance and the peak-gap test use the sampled curve. The <a href="coefficient_audit.csv">coefficient audit</a> lists both lags, both coefficients and any fallback to the sampled value.</p>""")
         end
+        issues=joinpath(out,"input_issues.csv")
+        if isfile(issues) && countlines(issues)>1
+            print(io,"""<p role="alert">Review the <a href="input_issues.csv">SAC header warnings and errors</a> for the affected files and how DDCorr handled them.</p>""")
+        end
         exclusions=joinpath(out,"station_exclusions.csv")
         nexcluded=isfile(exclusions) ? max(0,countlines(exclusions)-1) : 0
         if nexcluded>0

@@ -45,14 +45,12 @@ function main(args)
         seek(io,440)
         read(io,192)
     end
-    function picklabel(slot)
-        value=strip(replace(String(chars[8*(slot-1)+1:8*slot]), '\0'=>""))
-        return isempty(value) || value=="-12345" ? "(undefined)" : value
-    end
     println("\nArrival fields (seconds from the SAC reference time):")
     @printf("%-6s %14s  %-7s %s\n","Field","Time (s)","Label","Label text")
     for (field,slot) in vcat([("a",6)],[("t$i",7+i) for i in 0:9])
-        @printf("%-6s %14.6f  %-7s %s\n",uppercase(field),DDCorr.pick(h,field),"K"*uppercase(field),picklabel(slot))
+        label="K"*uppercase(field)
+        value=DDCorr.sac_text_field(@view(chars[8*(slot-1)+1:8*slot]),label,file)
+        @printf("%-6s %14.6f  %-7s %s\n",uppercase(field),DDCorr.pick(h,field),label,isempty(value) ? "(undefined)" : value)
     end
     println("Set [input] p_pick_header / s_pick_header to the FIELD names (e.g. t8 / t9), not label text (e.g. Pm / Sm).")
     println("Labels are supplied by the data author. Confirm their meaning; a finite time alone does not identify its phase.")

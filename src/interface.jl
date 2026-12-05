@@ -26,7 +26,7 @@ function write_run_guide(out,cfg,mode,status)
             "directory_time_zone"=>"UTC","entry_point"=>status=="failed" ? "failure.txt" : mode=="inspect" ? "phase_readiness.csv" : cfg["plots"]["enabled"] ? "report.html" : "run_summary.toml");sorted=true)
     end
     descriptions=Dict(
-      "input_issues.csv"=>"Header problems. An empty table means none were found.",
+      "input_issues.csv"=>"SAC header warnings and errors, with the file path and reason. Padding warnings record the value used and the original header bytes.",
       "station_epochs.csv"=>"Recorded station coordinates and any explicitly requested station-code splits, by source file. Group numbers identify locations, not chronological epochs.",
       "station_exclusions.csv"=>"Stations omitted from all events and both phases because coordinates conflict; reasons, counts and coordinate ranges.",
       "failure.txt"=>"Why this run stopped. Partial exports from failed runs must not be used for relocation.",
