@@ -117,6 +117,21 @@ end
     end
 end
 
+@testset "Fixed-width SAC text and padding" begin
+    station(raw)=M.sac_text_field(codeunits(raw),"KSTNM","example.sac";identifier=true)
+    for (raw,expected) in [("RDJ     ","RDJ"),("RDJ\0 \0  ","RDJ"),("RDJ1    ","RDJ1"),
+                           ("ABCDEFGH","ABCDEFGH"),("        ",""),("-12345  ","")]
+        @test (@test_logs station(raw))==expected
+    end
+    @test (@test_logs (:warn,r"KSTNM.*first NUL") station("RDJ\0\x31\0  "))=="RDJ"
+    @test (@test_logs (:warn,r"KSTNM.*first space") station("RDJ 1   "))=="RDJ"
+    @test (@test_logs (:warn,r"KSTNM.*first NUL") station("\0RDJ    "))==""
+    # Free-text names and pick labels can contain meaningful spaces.
+    @test (@test_logs M.sac_text_field(codeunits("event with space"),"KEVNM","example.sac"))=="event with space"
+    @test (@test_logs M.sac_text_field(codeunits("P manual"),"KA","example.sac"))=="P manual"
+    @test (@test_logs (:warn,r"KA.*first NUL") M.sac_text_field(codeunits("P m\0junk"),"KA","example.sac"))=="P m"
+end
+
 @testset "Anti-alias resampling and sampling origin" begin
     fs=100;t=(0:19999)./fs;x=sin.(2pi*3 .*t)+sin.(2pi*37 .*t)
     y=resample(x,1//5);tt=(0:length(y)-1)./20;k=501:3500

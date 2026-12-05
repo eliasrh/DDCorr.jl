@@ -54,6 +54,36 @@ end
     end
 end
 
+@testset "Inventory records stray SAC padding and retains the station under strict headers" begin
+    mktempdir() do d
+        sac=joinpath(d,"sac");out=joinpath(d,"inspect");mkpath(out)
+        config=deepcopy(cfg);config["input"]["sac_root"]=sac
+        codes=["RDJ     ","RDJ\0\x31\0  ","RDJ 1   ","RDJ1    "]
+        originals=Dict{String,Vector{UInt8}}()
+        for (i,code) in enumerate(codes)
+            dir=joinpath(sac,"event$i");mkpath(dir)
+            path=joinpath(dir,"trace.sac");write_synthetic_sac(path)
+            open(path,"r+") do io
+                seek(io,440);write(io,code)
+            end
+            originals[path]=read(path)
+        end
+        events=@test_logs (:warn,r"KSTNM.*first NUL") (:warn,r"KSTNM.*first space") M.inventory(config,out)
+        @test [only(e.headers).station for e in events]==["RDJ","RDJ","RDJ","RDJ1"]
+        issues=readlines(joinpath(out,"input_issues.csv"))
+        @test length(issues)==3
+        @test occursin(joinpath("event2","trace.sac"),issues[2]) && occursin("52444a0031002020",issues[2])
+        @test occursin(joinpath("event3","trace.sac"),issues[3]) && occursin("52444a2031202020",issues[3])
+        @test all(s->occursin("Warning: KSTNM",s) && occursin("RDJ",s),issues[2:end])
+        @test all(read(path)==bytes for (path,bytes) in originals)
+
+        # A recovered code still goes through duplicate-channel validation.
+        cp(joinpath(sac,"event1","trace.sac"),joinpath(sac,"event2","second.sac"))
+        @test_throws ErrorException M.inventory(config,out)
+        @test occursin("Duplicate event/channel file XX.RDJ..HHZ",read(joinpath(out,"input_issues.csv"),String))
+    end
+end
+
 @testset "Content fingerprints change after same-sized sample edits" begin
     mktempdir() do d
         path=joinpath(d,"event.sac");write_synthetic_sac(path)

@@ -88,7 +88,7 @@ function station_epochs!(events,cfg,out)
 end
 
 "Read binary SAC v6/v7, either endian. Only evenly sampled time series are accepted."
-function read_header(path::AbstractString)
+function read_header(path::AbstractString; warnings=nothing)
     open(path) do io
         filesize(path) >= 632 || error("SAC header truncated: $path")
         f = read!(io, Vector{Float32}(undef,70))
@@ -120,10 +120,10 @@ function read_header(path::AbstractString)
             error("Invalid/leap-second reference time; explicit conversion needed: $path")
         ref = datetime2unix(DateTime(iv[1]) + Day(iv[2]-1) + Hour(iv[3]) +
                             Minute(iv[4]) + Second(iv[5]) + Millisecond(iv[6]))
-        str(k,n=8) = String(strip(replace(String(chars[k:k+n-1]), '\0'=>"")))
-        clean(s) = s == "-12345" ? "" : s
-        h = SACHeader(String(path),fv,iv,clean(str(169)),clean(str(1)),clean(str(25)),
-                      clean(str(161)),clean(str(9,16)),ref,swap)
+        code(i, field) = sac_text_field(@view(chars[i:i+7]), field, path; identifier=true, warnings)
+        name = sac_text_field(@view(chars[9:24]), "KEVNM", path; warnings)
+        h = SACHeader(String(path),fv,iv,code(169,"KNETWK"),code(1,"KSTNM"),code(25,"KHOLE"),
+                      code(161,"KCMPNM"),name,ref,swap)
         isempty(h.station) && error("Missing station code: $path")
         isempty(h.channel) && error("Missing channel code: $path")
         return h
@@ -209,12 +209,13 @@ function inventory(cfg,out)
         dirs=dirs[spaced_indices(length(dirs),limit)]
     end
     events=Event[]; issues=Tuple{String,String}[]
+    padding_warnings=Tuple{String,String}[]
     for d in dirs
         hs=SACHeader[]; failed=false; seen=Set{String}()
         for path in sort(readdir(d;join=true))
             endswith(lowercase(path),".sac") || continue
             try
-                h=read_header(path)
+                h=read_header(path; warnings=padding_warnings)
                 all(isfinite,h.floats[[8,36,37,39]]) || error("Missing event metadata: require O (origin offset), EVLA, EVLO and EVDP. Set input.depth_unit in the run TOML for source units. SAC download alone does not supply picks/origin.")
                 cfg["input"]["depth_unit"]=="m" && (h.floats[39]/=1000)
                 all(isfinite,h.floats[[32,33,34]]) || error("Missing station metadata: require STLA, STLO, STEL (metres).")
@@ -245,7 +246,7 @@ function inventory(cfg,out)
     end
     open(joinpath(out,"input_issues.csv"),"w") do io
         csvrow(io,"path","reason")
-        for issue in issues;csvrow(io,issue...);end
+        for issue in Iterators.flatten((issues,padding_warnings));csvrow(io,issue...);end
     end
     !isempty(issues) && cfg["input"]["strict_headers"] && error("SAC metadata problems found. Read $(joinpath(out,"input_issues.csv")). Fix the listed headers before processing; advanced input.strict_headers=false explicitly excludes affected events.")
     isempty(events) && error("No valid events; see $(joinpath(out,"input_issues.csv"))")
@@ -286,4 +287,21 @@ function inventory(cfg,out)
         end
     end
     events
+end
+
+"Decode a fixed-width SAC text field. Identifiers are single tokens. Descriptive fields can contain spaces."
+function sac_text_field(bytes, field, path; identifier=false, warnings=nothing)
+    stop = findfirst(b -> b == 0x00 || (identifier && b == 0x20), bytes)
+    lastchar = isnothing(stop) ? length(bytes) : stop - 1
+    value = strip(String(bytes[1:lastchar]))
+    value = value == "-12345" ? "" : String(value)
+    if stop !== nothing && any(b -> b != 0x00 && b != 0x20, @view bytes[stop+1:end])
+        separator = bytes[stop] == 0x00 ? "NUL" : "space"
+        message = "$field contains non-padding bytes after the first $separator. Using $(repr(value)). Raw field (hex) $(bytes2hex(bytes))."
+        @warn message file=path
+        if warnings !== nothing
+            push!(warnings, (String(path), "Warning: $message"))
+        end
+    end
+    return value
 end
