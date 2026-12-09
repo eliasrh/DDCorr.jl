@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prepare event SAC files with ObsPy</title><style>body{font:18px/1.65 system-ui,sans-serif;max-width:54rem;margin:2rem auto;padding:0 1.5rem 4rem;color:#203d36;background:#faf9f3}
+h1,h2,h3{line-height:1.22}h1{font-size:2.4rem}h2{margin-top:2rem}a{color:#096c65}nav{border-bottom:1px solid #bbb;padding-bottom:1rem}
+pre{background:#183b35;color:#fff;padding:1rem;overflow:auto;border-radius:5px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto}th,td{padding:.5rem;border-bottom:1px solid #bbc9c3;text-align:left}img{max-width:100%}
+@media print{body{font-size:11pt;background:white}nav{display:none}pre{white-space:pre-wrap;color:black;background:#eee}}
+</style></head><body><nav><a href="START_HERE.html">Walkthrough</a> · <a href="SAC_WITH_OBSPY.html">Prepare SAC</a> · <a href="METHODS.html">Methods</a> · <a href="INPUTS_OUTPUTS.html">Settings</a> · <a href="RELOCATION.html">Relocation</a></nav><div class="markdown"><h1>Prepare event SAC files with ObsPy</h1>
+<p>A MiniSEED file supplies waveform samples and recording times. DDCorr additionally needs the earthquake origin and coordinates, station coordinates, component orientation and phase markers. These usually come from an event catalogue, station metadata and a pick file.</p>
+<h2>Install ObsPy</h2>
+<p>From inside DDCorr.jl, create a Python environment and install the listed packages. Use the commands for your system.</p>
+<p><strong>Windows PowerShell</strong></p>
+<pre><code class="language-powershell">py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-download.txt
+.\.venv\Scripts\python.exe -c &quot;import obspy; print&#40;obspy.__version__&#41;&quot;</code></pre>
+<p><strong>macOS or Linux</strong></p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-download.txt
+.venv/bin/python -c &quot;import obspy; print&#40;obspy.__version__&#41;&quot;</code></pre>
+<p>Use that environment&#39;s Python for the examples below. On Windows substitute <code>.\.venv\Scripts\python.exe</code> for <code>.venv/bin/python</code>.</p>
+<h2>Download a small real example</h2>
+<p>The repository includes event coordinates and station lists for Bárðarbunga. This command fetches five events at three stations and creates their SAC cuts.</p>
+<pre><code class="language-sh">.venv/bin/python scripts/download_example.py</code></pre>
+<p>The output is <strong>work/iceland<em>small/sac/EVENT</em>ID/*.sac</strong>. The downloader records its sources and missing channels in <strong>manifest.json</strong> and reuses verified exact requests from <strong>work/download_cache</strong>. Change the event count, station count, output folder and download budget with <code>--help</code>.</p>
+<p>This example computes approximate P and S window centres using constant velocities. KA and KT0 label them <strong>P_pred</strong> and <strong>S_pred</strong>. To inspect one result, run</p>
+<pre><code class="language-sh">julia --project&#61;. bin/sac_info.jl work/iceland_small/sac</code></pre>
+<p>For repeatable timing comparisons through the entire course, use the supplied Iceland100 archive. New FDSN requests can have different availability from the original download.</p>
+<p>The supplied downloader makes public HTTP requests. EarthScope is moving to authenticated access: if a request returns 401 or 403, follow its <a href="https://docs.earthscope.org/user-limits/">current access instructions</a> to retrieve MiniSEED and StationXML, then use the local-file conversion described below. Iceland100 can be used offline.</p>
+<h2>Supply measured picks for your own dataset</h2>
+<p>Create <strong>events.csv</strong> with these columns. Depth is kilometres below the reference surface used by your catalogue.</p>
+<pre><code class="language-csv">event_id,origin_utc,latitude,longitude,depth_km
+event001,2024-01-01T12:00:00Z,-19.4,-44.2,5.0</code></pre>
+<p>Create <strong>picks.csv</strong> containing UTC arrivals and the source of each pick.</p>
+<pre><code class="language-csv">event_id,network,station,location,phase,arrival_utc,provenance
+event001,BL,EXAMPLE,,P,2024-01-01T12:00:08Z,manual
+event001,BL,EXAMPLE,,S,2024-01-01T12:00:14Z,manual</code></pre>
+<p>These rows illustrate the format. Replace them with your event, station and pick information. Check the exact column names with <code>scripts/download_sac.py --help</code> and the <a href="INPUTS_OUTPUTS.html">input manual</a>.</p>
+<p>For a chosen network and station list, run the downloader. Replace the example network and station with those in your tables.</p>
+<pre><code class="language-sh">.venv/bin/python scripts/download_sac.py --events events.csv --network BL --stations EXAMPLE --channels &quot;HH?&quot; --location&#61;-- --pick-mode observed --picks picks.csv --output work/my_events</code></pre>
+<p>Its help lists the waveform service, time margins, channels, memory/download limits and cache options. The script writes A and T0 relative to each SAC reference time and carries the event and station metadata into every component.</p>
+<p>Already have MiniSEED and StationXML? Supply <code>--waveform-dir PATH --stationxml PATH</code> along with the event and pick tables. The same conversion code uses the local recordings. Missing P picks are reported because the default noise estimate uses a window before P.</p>
+<h2>What the SAC-writing step does</h2>
+<p>This short example shows the core operations for one already-cut ObsPy Trace. In an actual study, take the numbers and times from your catalogue, pick file and time-matched StationXML. <code>trace</code> is one evenly sampled component with complete data over the required cut.</p>
+<pre><code class="language-python">from pathlib import Path
+from obspy import UTCDateTime, read, read_inventory
+from obspy.io.sac import SACTrace
+
+trace &#61; read&#40;&quot;event.mseed&quot;&#41;&#91;0&#93;
+metadata &#61; read_inventory&#40;&quot;stations.xml&quot;&#41;
+selected &#61; metadata.select&#40;network&#61;trace.stats.network, station&#61;trace.stats.station,
+                           location&#61;trace.stats.location, channel&#61;trace.stats.channel,
+                           time&#61;trace.stats.starttime&#41;
+channel &#61; selected&#91;0&#93;&#91;0&#93;&#91;0&#93;
+origin &#61; UTCDateTime&#40;&quot;2024-01-01T12:00:00Z&quot;&#41;
+p_arrival &#61; UTCDateTime&#40;&quot;2024-01-01T12:00:08Z&quot;&#41;
+s_arrival &#61; UTCDateTime&#40;&quot;2024-01-01T12:00:14Z&quot;&#41;
+
+sac &#61; SACTrace.from_obspy_trace&#40;trace, keep_sac_header&#61;False&#41;
+reference &#61; sac.reftime
+sac.o &#61; origin - reference
+sac.a &#61; p_arrival - reference
+sac.ka &#61; &quot;P_obs&quot;
+sac.t0 &#61; s_arrival - reference
+sac.kt0 &#61; &quot;S_obs&quot;
+sac.evla, sac.evlo, sac.evdp &#61; -19.4, -44.2, 5.0
+sac.stla, sac.stlo, sac.stel &#61; channel.latitude, channel.longitude, channel.elevation
+sac.cmpaz &#61; channel.azimuth
+sac.cmpinc &#61; channel.dip &#43; 90.0
+sac.knetwk &#61; trace.stats.network
+sac.kstnm &#61; trace.stats.station
+sac.khole &#61; trace.stats.location
+sac.kcmpnm &#61; trace.stats.channel
+sac.kevnm &#61; &quot;event001&quot;
+
+folder &#61; Path&#40;&quot;my_data/sac/event001&quot;&#41;
+folder.mkdir&#40;parents&#61;True, exist_ok&#61;True&#41;
+sac.write&#40;str&#40;folder / &#40;trace.id &#43; &quot;.sac&quot;&#41;&#41;, byteorder&#61;&quot;little&quot;&#41;</code></pre>
+<p>The conversion retains the recording start time through the SAC reference and B header. Every arrival offset uses that same reference. CMPINC is measured from vertical, whereas StationXML dip is measured from horizontal. A vertical upward channel has dip −90° and CMPINC 0°.</p>
+<p>If S is unavailable, leave T0 undefined. If only P is needed, set <code>&#91;S&#93; enabled &#61; false</code> in DDCorr. Missing header values use SAC&#39;s undefined convention. A value of zero is a defined time.</p>
+<p>Finish by inspecting the new files with <strong>sac_info.jl</strong>, then run DDCorr with <strong>–inspect</strong>. Correct the stated metadata or recording-coverage problems before interpreting correlations.</p>
+<p><a href="https://docs.obspy.org/packages/autogen/obspy.io.sac.sactrace.SACTrace.from_obspy_trace.html">ObsPy SAC conversion documentation</a> · <a href="https://ds.iris.edu/files/sac-manual/manual/file_format.html">SAC file format</a></p>
+</div></body></html>

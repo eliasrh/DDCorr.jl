@@ -1,0 +1,26 @@
+Iceland example sources and data
+
+Event origins and magnitudes come from Data Set S1 of Ágústsdóttir, T., Winder, T., Woods, J., White, R. S., Greenfield, T., and Brandsdóttir, B. (2019). Intense seismicity during the 2014–2015 Bárðarbunga–Holuhraun rifting event, Iceland, reveals the nature of dike-induced earthquakes and caldera collapse mechanisms. Journal of Geophysical Research: Solid Earth, 124, 8331–8357.
+https://doi.org/10.1029/2018JB016010
+
+The first 100 catalogue entries after noon on 23 August 2014 span 12:00:29.86–13:48:56.81 UTC. The original field recordings are from the Cambridge Northern Volcanic Zone network (Z7). The Iceland100 archive includes the station and event tables and provenance of the SAC cuts.
+https://doi.org/10.7914/SN/Z7_2010
+
+The four files in inputs are byte-for-byte copies of the Iceland100 outputs for eleven stations. DDCorr accepted 2,412 P and 4,625 S measurements, spanning 1,914 event pairs. It selected waveform windows around P and S markers predicted using speeds of 6.0 and 3.5 km/s and applied a 2–14 Hz filter to both phases. The minimum signed peak correlation on the lag grid was 0.70. For each accepted observation, dt.cc gives the travel-time difference and the squared coefficient measured at the fitted lag. DDSync reads this weight directly. The source event names are in event_id_map.csv.
+https://github.com/eliasrh/DDCorr.jl
+
+The 19 depth, Vp, Vs rows in config/vm.txt come from the local TOMO_test_BB model used in Elías Heimisson's Bárðarbunga relocation work. The depths are in km below sea level and the speeds in km/s. Its SHA-256 is c0196bdccd28323f8e3fc50bfd8094404b7865cad3a92331cd8aea0fa1bc5b1d. Its equivalence to the exact model used to locate the published S1 events has not been established. The example lookup table is generated locally from this file. A study elsewhere needs an appropriate regional model and table extent.
+
+DDSync
+Heimisson, E. R., and Yu, Y. (2026). DDSync: Graph-based denoising of differential travel-time observations with applications to pick reconstruction and path-difference tomography. Seismological Research Letters.
+https://doi.org/10.1785/0220260086
+Download the upstream DDSync repository. The course commands were checked against this revision (the runtime files are unchanged from 3c38abb490d69c91f6fd90d7f6f445c2ffb98840 used for the reference calculation).
+https://github.com/eliasrh/DDSync/tree/e457a89ba5f41bce092c7edf2823af61bf39ff57
+
+GraphSplit
+Heimisson, E. R. (2026). GraphSplit: Sparse double-difference earthquake relocation from synchronized differential-time graphs. ESS Open Archive, preprint, version 1.
+https://doi.org/10.22541/essoar.15009811/v1
+Download the upstream GraphSplit repository at this revision.
+https://github.com/eliasrh/GraphSplit.jl/tree/541f518d89bc0a2d650c7a3d0aa16485e2a6a101
+
+The upstream repositories provide their copyright, non-commercial licences and citation metadata. Julia 1.12.3 was used for the reference calculation. The package uses Julia standard libraries and the inputs supplied here. The run summary in the shipped reference uses a relative configuration filename for portability.

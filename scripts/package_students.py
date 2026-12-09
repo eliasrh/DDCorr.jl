@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Package the student code, short guides, slides and report walkthrough.
+"""Package the student code, guides and report walkthrough.
 
 From the repository folder run:
     python3 scripts/package_students.py --output ../DDCorr_student_package.zip
 
-The code handout includes the completed Friday report. Share Iceland100.zip
+The code handout includes the completed Iceland report. Share Iceland100.zip
 alongside it for students who want to rerun the lab on the SAC recordings.
 """
 import argparse
@@ -14,27 +14,13 @@ import zipfile
 
 
 def course_files(root):
-    files = [root / name for name in (
-        ".gitignore", "README.md", "Project.toml", "Manifest.toml", "DDCorr.toml",
-        "requirements-download.txt", "docs/START_HERE.md", "docs/START_HERE.html", "docs/INPUTS_OUTPUTS.md", "docs/INPUTS_OUTPUTS.html",
-        "teaching/DDCorr_minicourse.pptx", "teaching/SOLUTIONS.txt", "teaching/assets/method_stam_s_peak.png",
-        "examples/download/iceland100/solutions/RESULTS.txt",
-        "examples/download/iceland100/solutions/s_horizontal_components.csv",
-    )]
-    for pattern in ("bin/*.jl", "src/*.jl", "src/*.toml", "scripts/*.py", "test/*.jl",
-                    "examples/*.toml", "examples/download/*.toml", "examples/download/*.csv",
-                    "examples/download/*.json", "examples/download/iceland100/*.csv",
-                    "examples/download/iceland100/*.json", "examples/download/iceland100/*.toml"):
-        files.extend(root.glob(pattern))
-    # Include the portable report and its linked figures and tables.
-    report = root / "examples/download/iceland100/reference"
-    formats = {".cc", ".csv", ".html", ".md", ".png", ".toml", ".txt"}
-    files.extend(p for p in report.rglob("*")
-                 if p.is_file() and p.suffix in formats and not p.name.startswith("."))
-    missing = [p for p in files if not p.is_file()]
-    if missing:
-        raise ValueError("Missing student file: " + str(missing[0]))
-    return sorted(files)
+    files = [root / name for name in ("README.md", "DDCorr.toml", "Project.toml", "Manifest.toml", "requirements-download.txt")]
+    formats = {".cc", ".csv", ".html", ".md", ".png", ".toml", ".txt", ".jl", ".py", ".json"}
+    for directory in ("bin", "src", "scripts", "test", "docs", "tools", "examples"):
+        files.extend(p for p in (root / directory).rglob("*")
+                     if p.is_file() and p.suffix in formats and "__pycache__" not in p.parts
+                     and "synthetic" not in p.relative_to(root).parts)
+    return sorted(set(files))
 
 
 def main():

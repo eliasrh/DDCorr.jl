@@ -1,4 +1,4 @@
-# DDCorr: the settings to explore in class. Times are seconds, bands are Hz.
+# DDCorr: waveform correlation settings. Times are seconds, bands are Hz.
 # Paths below are relative to this TOML. Override input with --sac-dir PATH.
 # Start with: python3 scripts/make_synthetic.py
 # Then: julia --project=. --threads=2 bin/ddcorr.jl DDCorr.toml --inspect
@@ -18,6 +18,7 @@ coefficient_lag = "fitted" # remeasure r at the fitted lag for weights and near-
 directory = "results" # a new timestamped run directory preserves older results
 
 [P]
+enabled = true # false skips all P correlation processing
 band_hz = [2.0, 14.0] # P bandpass corners in Hz. Signals above and below this band are attenuated
 window_s = [-0.5, 2.0] # compare samples from 0.5 s before the P pick to 2 s after it
 max_lag_s = 0.5 # after centring each waveform on its pick, search shifts from −0.5 to +0.5 s
@@ -26,6 +27,7 @@ sample_rate_hz = 50.0 # compare P signals at 50 samples per second. Input traces
 min_snr = 1.5 # the filtered P window must have at least 1.5 times the RMS amplitude of pre-P noise
 
 [S]
+enabled = true # false skips all S correlation processing
 min_components = 1 # number of shared, usable horizontals. Each must pass min_snr in both events.
 band_hz = [2.0, 14.0] # S bandpass corners in Hz
 window_s = [-0.5, 3.0] # compare samples from 0.5 s before S to 3 s after S

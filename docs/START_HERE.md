@@ -1,225 +1,140 @@
-# Start here for the DDCorr lab
+# Event waveforms to earthquake relocation
 
-Before the workshop, everyone must complete the laptop check for both days. First run DDCorr on the short synthetic example and open its report. Then test DDSync and GraphSplit with the supplied Iceland measurements. On Friday we will measure differential times on the Iceland100 recordings. On Saturday we will use those times to relocate the earthquakes. [DDCorr manual and TOML reference](INPUTS_OUTPUTS.md)
+This walkthrough takes you through event SAC files, DDCorr correlations, DDSync timing estimates and GraphSplit locations. Work through each step at your own pace. The linked report and catalogue viewer let you inspect a completed example before running anything.
 
-## Before class
+Our example contains 100 Bárðarbunga earthquakes from 23 August 2014, with real recordings at eleven stations. It is a small demonstration of the workflow. Its P and S markers were predicted using constant speeds of 6.0 and 3.5 km/s. These markers centre the windows. The starting catalogue and waveforms are credited in the [data notes](../examples/relocation/iceland100/SOURCES.txt). For your own application, choose suitable picks and processing parameters and inspect the resulting measurements.
 
-**Download and extract the code.** On the [public DDCorr GitHub page](https://github.com/eliasrh/DDCorr.jl), choose **Code → Download ZIP**. On Windows choose **Extract All**, on macOS double-click the ZIP, and on Linux choose **Extract Here** in your file manager. Open the extracted folder that directly contains **Project.toml**, **bin** and **scripts**. You can put it anywhere you own, including a path with spaces. Keep it for the workshop. The instructor’s code ZIP works the same way.
+## 1. Install and arrange the folders
 
-**Install Julia and Python for your system.** The classroom environment uses Julia **1.12.3**. The installation check and the synthetic generator use ordinary Python 3 with its standard library. The optional EarthScope downloader later in this guide uses Python 3.12 with ObsPy. You can complete the laptop check without downloading any seismic data.
+Install Julia 1.12.3 from the [Julia downloads page](https://julialang.org/downloads/). Open a new terminal after installation and type `julia --version`. You should see a version number.
 
-### Windows
+Download the [DDCorr main ZIP](https://github.com/eliasrh/DDCorr.jl/archive/refs/heads/main.zip). Extract it and rename the resulting folder to **DDCorr.jl**. On Windows use **Extract All**. On macOS double-click the ZIP. On Linux use your archive manager. Work with the extracted folder.
 
-1. Install Julia using the Windows link on the [official Julia installation page](https://julialang.org/install/). It installs the Juliaup version manager. Install Python 3 from [Python for Windows](https://www.python.org/downloads/windows/) if it is missing.
-2. Open the extracted code folder in File Explorer. Click its address bar, type `powershell` and press Enter. A PowerShell prompt opens in that folder. Run `dir Project.toml` to confirm the location.
-3. Run `py -3 --version`. It should print a Python 3 version. If your installer provides `python` instead, use `python --version` and substitute `python` for `py -3` below.
+Download [Iceland100.zip](https://github.com/eliasrh/DDCorr.jl/releases/download/usp-workshop-2026.12/Iceland100.zip) and extract it beside DDCorr.jl. The extracted Iceland100 folder must directly contain **sac** and **DDCorr.toml**.
 
-### macOS
+Download the two relocation programs from their own repositories. The linked revisions reproduce this example. Extract and rename them **DDSync** and **GraphSplit.jl**, alongside DDCorr.jl. You can use the same software folders for subsequent datasets.
 
-1. If needed, install Julia with [Juliaup for macOS](https://julialang.org/install/). Look for the macOS/Linux command on that page and run it in Terminal. Install Python 3 from [Python for macOS](https://www.python.org/downloads/macos/) if `python3 --version` is unavailable.
-2. Open a fresh Terminal window. Type `cd ` with a space, drag the extracted code folder from Finder into the window, and press Return. Run `ls Project.toml`, then `python3 --version`.
+- [DDSync source ZIP](https://github.com/eliasrh/DDSync/archive/e457a89ba5f41bce092c7edf2823af61bf39ff57.zip) and [repository](https://github.com/eliasrh/DDSync).
+- [GraphSplit source ZIP](https://github.com/eliasrh/GraphSplit.jl/archive/541f518d89bc0a2d650c7a3d0aa16485e2a6a101.zip) and [repository](https://github.com/eliasrh/GraphSplit.jl).
 
-### Linux
-
-1. If needed, install Julia using the Linux command on the [official Julia installation page](https://julialang.org/install/). Check `python3 --version`. If it is missing, install Python 3 using your distribution’s package manager (on Ubuntu or Debian, the package is `python3`).
-2. Open a fresh terminal in the extracted code folder using the file manager’s **Open in Terminal**, or use `cd "/path/to/DDCorr.jl-main"` with your own path. Run `ls Project.toml`.
-
-### Select Julia and check the laptop
-
-Run `julia --version` in that same terminal. If it already prints `julia version 1.12.3`, continue to the installation check. With Juliaup, the following selects the workshop version for this folder. Your normal Julia default still applies in other projects. [Juliaup directory overrides](https://github.com/JuliaLang/juliaup#overrides)
-
-```sh
-juliaup add 1.12.3
-juliaup override set 1.12.3
-julia --version
-```
-
-While you have internet access, run **one** of the commands below. The first Julia setup downloads and compiles packages, including the graphics library. Allow time for this initial setup. Later runs reuse the installed packages.
-
-| Windows PowerShell | macOS or Linux Terminal |
-|---|---|
-| `py -3 scripts/check_install.py` | `python3 scripts/check_install.py` |
-
-Look for **DDCorr installation check passed**. Open the `report.html` path printed on the next line. You should see six synthetic events and their figures. The check also verifies the P and S time differences and writes `dt.cc` in `work/install-check`. Continue with DDSync and GraphSplit below to finish the laptop check.
-
-**If the check stops:** If `Project.toml` or `scripts/check_install.py` cannot be found, open the *inner extracted folder* containing both. If `julia` or Python cannot be found, finish its installation and open a new terminal. If you see `julia>`, type `exit()` to return to the ordinary terminal before pasting commands. If a download failed, reconnect to the internet and repeat the same check. For help, send the operating system, the command you ran and the first error shown above the final “Installation check stopped” message.
-
-### Complete the required laptop check for Saturday
-
-**Full GitHub download.** Stay in the DDCorr code folder and run both lines, in order. The check uses the supplied Iceland differential times and writes its results in `teaching/saturday/runs/laptop-check`.
-
-```sh
-julia --threads=2 teaching/saturday/workshop.jl sync --run laptop-check
-julia --threads=2 teaching/saturday/workshop.jl relocate --run laptop-check
-```
-
-On a first run, look for **DDSync finished** and then **GraphSplit finished**. On a repeat run, the check can report that the results already exist.
-
-**Separate Friday and Saturday ZIPs.** Extract the Saturday ZIP and open `START_HERE.html` in the folder containing `sync.toml` and `DD.toml`. Run its DDSync command and then its GraphSplit command to complete this part of the laptop check. Look for **Done.** after DDSync and **GraphSplit complete** after GraphSplit.
-
-During Saturday’s lab everyone runs the two projects directly, using DDSync’s `run_ddsync.jl` and GraphSplit’s `run_graphsplit.jl`. [Saturday lab guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md)
-
-**The Iceland recordings for Friday.** The instructor supplies `Iceland100.zip` separately. Extract it beside the code folder. If you received the combined Friday package, extracting that one ZIP gives you both folders. To view the completed report before running Julia, open **examples → download → iceland100 → reference → report.html** inside the code folder.
+Your folders should look like this.
 
 ```text
-Workshop/
-  DDCorr.jl/          (or DDCorr.jl-main)
-    Project.toml
-    bin/
-    scripts/
-  Iceland100/
-    DDCorr.toml
-    sac/
-    reference/
+earthquake_course/
+    DDCorr.jl/
+        Project.toml
+        bin/
+        docs/
+    DDSync/
+        DDSyncJulia/run_ddsync.jl
+    GraphSplit.jl/
+        Project.toml
+        run_graphsplit.jl
+    Iceland100/
+        DDCorr.toml
+        sac/
+            1/
+            2/
+            ...
 ```
 
-In an extracted copy, double-click **docs → START_HERE.html** to follow this guide offline. Keep the terminal in the code folder for the commands below.
+Open a terminal **inside DDCorr.jl**. On Windows open that folder in File Explorer, type `powershell` in its address bar and press Enter. On macOS open Terminal, type `cd ` with a space, drag the DDCorr.jl folder into the terminal and press Return. On Linux choose **Open in Terminal** in the file manager. Typing `pwd` shows your current folder.
 
-## Synthetic data
-
-**Before lunch.** Generate the example recordings. Use the command for your system. This step uses only Python’s standard library.
-
-| macOS or Linux | Windows PowerShell |
-|---|---|
-| `python3 scripts/make_synthetic.py` | `py -3 scripts/make_synthetic.py` |
-
-If Windows installed Python as `python` and cannot find `py`, use `python scripts/make_synthetic.py`. If Python is unavailable during class, continue with the Iceland run below.
-
-The generator writes one folder for each earthquake under `examples/synthetic/sac`. Inside a folder such as `44`, each SAC file contains one component at one station. For example, `XX.S01..HHZ.sac` contains the vertical component from station S01 in network XX.
-
-Run DDCorr with the repository's `DDCorr.toml`. This command works on all three operating systems.
+Run these commands one at a time.
 
 ```sh
-julia --project=. --threads=2 bin/ddcorr.jl DDCorr.toml
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=. -e 'using DDCorr; println("DDCorr is ready")'
 ```
 
-DDCorr prints the path to a new `results/correlate_…` directory. It contains its own `report.html` and measurement files. You will use the same command with a different settings file for the real data.
+The first command installs Julia packages and can take several minutes. Later runs reuse them. `--project=.` selects the Project.toml in your current DDCorr.jl folder. The second command should print **DDCorr is ready**.
 
-## Iceland data
+Python 3.11 or later is needed for the data-preparation examples. Use `python3 --version` on macOS/Linux or `py -3 --version` on Windows. The included Iceland SAC files can be processed directly with Julia. The [ObsPy guide](SAC_WITH_OBSPY.md) includes the separate Python installation step.
 
-**After lunch, keep the terminal in DDCorr.jl.** The supplied `Iceland100/sac` contains the real event cuts. Each of its 100 folders holds the available three-component records at eleven Z7 stations. The starting origins and magnitudes come from Data Set S1 of Ágústsdóttir et al. The example SAC files use predicted P and S times to centre the waveform windows. [Catalogue paper and supplement](https://doi.org/10.1029/2018JB016010) · [Z7 network](https://doi.org/10.7914/SN/Z7_2010)
+## 2. Inspect a SAC event
 
-Open **Iceland100 → DDCorr.toml**. Under `[output]`, Friday’s settings include `coefficient_lag = "fitted"`. If you have an earlier Iceland100 ZIP, copy **DDCorr.toml** from **DDCorr.jl → examples → download → iceland100** into the extracted **Iceland100** folder beside **sac** and replace the old settings file. You can reuse all the recordings. [Friday’s Iceland settings](../examples/download/iceland100/DDCorr.toml)
+Open **Iceland100 → sac → 1** in your file manager. Each file is one station component for that event. Event folder names can also be descriptive IDs. DDCorr assigns consecutive numerical IDs and writes their correspondence to `event_id_map.csv`.
 
-Run the same program with **Iceland100/DDCorr.toml**. The path in this command selects the Iceland settings file. The `sac_dir = "sac"` line in that file points to `Iceland100/sac`.
+From the terminal inside DDCorr.jl, run the header reader on event 1.
+
+```sh
+julia --project=. bin/sac_info.jl ../Iceland100/sac/S1_009900
+```
+
+A directory selects its first SAC file. You can pass the full path to another file to inspect it.
+
+Read the printed station/channel, reference UTC time, **B**, **O**, **A**, **T0**, **CMPINC** and **CMPAZ**. B is the recording start relative to the SAC reference time. O is the origin offset. A and T0 are the P and S markers used by this example. The strings KA and KT0 describe them. A marker's absolute UTC time is the reference time plus its offset.
+
+SAC contains waveform samples and header metadata. DDCorr needs event origin and coordinates, station coordinates, channel identification and the selected phase markers. Missing picks are recorded. The [ObsPy guide](SAC_WITH_OBSPY.md) shows how to supply those fields from waveforms, event information and station metadata.
+
+## 3. Check the run TOML
+
+Open **Iceland100/DDCorr.toml** in a plain-text editor. Times are seconds and filter frequencies are Hz. This file sets `sac_dir = "sac"`, so its input is the sac folder beside it. DDCorr resolves data paths relative to this TOML.
+
+For this run, both P and S use 2–14 Hz. P compares −0.5 to +2 s around its marker. S compares −0.5 to +3 s. The lag search allows a correction of ±0.5 s. A sampled correlation peak must reach 0.70 and satisfy the other quality checks.
+
+The run TOML overrides matching options in **DDCorr.jl/src/advanced.toml**. For example, adding `filter_order = 3` under the existing `[P]` heading changes P filtering for that run. Each output includes `effective_config.toml`, with every resolved setting.
+
+To process only P, add this to the existing S table.
+
+```toml
+[S]
+enabled = false
+```
+
+Use `[P] enabled = false` for S-only processing. S still uses the configured P marker for its pre-P noise window. To correlate a longer vertical waveform for repeater analysis, disable S and lengthen `[P] window_s`, for example to `[-0.5, 20.0]`. A long-window lag aligns whichever waveform features dominate that window. These measurements should be interpreted as waveform similarity and alignment when the window includes several phases.
+
+Run a header and window inspection.
+
+```sh
+julia --project=. bin/ddcorr.jl ../Iceland100/DDCorr.toml --inspect
+```
+
+Open `phase_readiness.csv` in the printed inspection folder. **ready** means the required markers and time coverage are present. Correlation and signal-to-noise checks happen in the next step. A disabled phase contributes no readiness rows.
+
+## 4. Calculate the correlations
+
+Run from the same DDCorr.jl terminal.
 
 ```sh
 julia --project=. --threads=2 bin/ddcorr.jl ../Iceland100/DDCorr.toml
 ```
 
-**Open the Iceland report.** When DDCorr finishes it prints an “Open in your browser” line. In Finder or File Explorer, open **Workshop → Iceland100 → results**, choose the `correlate_` folder whose date and time match the printed path, and double-click **report.html**. Windows may display the file as **report** with a browser icon. The Iceland report opens with **100 events**, **2,412 P observations** and **4,625 S observations**.
+The terminal prints one station and phase at a time, followed by the output directory. In **Iceland100/results**, open that exact `correlate_...` folder and double-click **report.html**. Each run has its own timestamped directory.
 
-If you want to open the completed Friday report, double-click **examples → download → iceland100 → reference → report.html** inside the extracted code folder. Keep the report in its folder so its figures open. The fitted-weight report has 61 station–phase measurements in `near_identity.csv`.
+The supplied settings give **100 events, 2,412 P observations and 4,625 S observations**. An observation is one event pair measured at one station for one phase. If your counts differ, compare `effective_config.toml`, `input_issues.csv`, `phase_readiness.csv` and `preprocessing_issues.csv` with the recorded settings and input coverage.
 
-**At 14:05, leave the Iceland report open and return to slide 25**, “The Iceland run uses its own settings and SAC directory.” The instructor will walk through the figures with the class.
+You can also open the [completed Iceland report](../examples/download/iceland100/reference/report.html) included with the code.
 
-## Reading the report
+## 5. Read the report and the exported files
 
-The instructor will use the real Iceland report for the plot walkthrough. The sections below follow the order in the browser.
+Start with the station/phase matrices. Each cell represents an event pair. Grey means a missing or rejected measurement. Open one P waveform example. Compare the pick-aligned traces, the shifted traces and the correlation function. The peak selects the time correction. A positive lag means the matching feature in event j lies later within its pick-centred window.
 
-| Section in report.html | Figures shown |
-|---|---|
-| Station/phase matrices (PNG) | Each station/phase image contains the signed coefficient, differential time and residual lag on event-by-event grids. |
-| Quality and connectivity | Peak coefficients before and after acceptance, accepted lags, distinct event partners, observations by station, and pair outcomes. |
-| Cycle consistency | P and S histograms of timing disagreement around three-event loops, plus a linked table for individual stations. |
-| Filter audit | Configured P and S frequency responses above, spectra from real raw and filtered SAC traces below. |
-| Accepted pair examples | Original phase-centred waveforms, the same traces after alignment, and correlation coefficient as a function of lag. |
-| Files and conventions | Measurements in `correlations.csv` and `dt.cc`, their matching catalogue and stations, and the event ID map. |
+Open an S example and expand its component table. DDCorr averages the correlation curves of the shared horizontal components and applies the threshold to that mean curve. Each component must pass its signal-to-noise checks. The component table shows whether their preferred lags agree.
 
-**The P observation used in the slides.**
+Read the summary plots. The coefficient distribution shows similarity. The lag distribution shows corrections to the starting markers. Station counts show coverage. Graph degree counts how many distinct events connect to each event. An isolated event has no accepted pair. The [report guide](REPORT_GUIDE.txt) explains the additional figures and gives specific Iceland examples, including events 85/86.
 
-1. Under **Accepted pair examples**, expand `example_01_Z7.DYSA_P`. The upper panel shows events 93 and 97 with the time axis centred on each P marker. The middle panel shows their alignment after the measured shift. The lower panel shows the correlation coefficient at each sampled lag. At DYSA the highest sample is at +0.060 s. The fitted lag is +0.0586 s.
-2. Under **Station/phase matrices (PNG)**, expand the Z7.DYSA P figure. The row and column numbers are integer event IDs. A coloured entry means that DDCorr retained a measurement for the pair.
-3. In **Files and conventions**, the **Correlation audit** link opens `correlations.csv`. In a spreadsheet, filter for `station = Z7.DYSA`, `phase = P`, `event_i = 93` and `event_j = 97` to see the row behind the figure. The same section links to `dt.cc`, `catalog.txt`, `stations.txt` and `event_id_map.csv`. The ID map identifies the two input folders as `S1_009992` and `S1_009996`.
-
-The DYSA P markers differ by +0.3558 s relative to the respective event origins. After the +0.0586 s lag correction, DDCorr writes +0.2972 s for event 93 minus event 97.
-
-**Which coefficient goes into the weight?** Open `example_11_Z7.STAM_S` for events 85 and 86. The table lists all seven measurements for this pair. At FLUR S, `dt.cc` reads `Z7.FLUR 0.4612 0.995830 S`. The travel-time difference is 0.4612 s. The best 20 ms grid point gives r = 0.904098 at −240 ms. Shifting the filtered waveforms to the fitted lag of −232.55 ms gives r = 0.997913. The square of that value is the exported weight. All seven observations pass the 0.99 near-identity threshold. The Friday TOMLs select `coefficient_lag = "fitted"` under `[output]`. Older sampled-weight reports show 0.817394 at FLUR. Each run records the setting in `effective_config.toml`.
-
-**What if the two S components disagree?** Expand an S example in the report. The table **S correlation on each shared horizontal** gives each channel’s preferred grid lag, its own peak coefficient, and its coefficient at the common lag. DDCorr checks signal-to-noise separately on each component in both events. It then tests the peak of the mean sampled curve. At STAM for events 28/45, east gives 0.673144 and north 0.726868 at zero lag. Their mean of 0.700006 passes the 0.70 cutoff. At DYSA for events 1/2, the horizontal grid peaks differ by 20 ms and the pair passes. The 1 ms consistency check compares the two input pick differences. DDCorr has no separate rejection threshold for the difference between the component coefficients or their preferred waveform lags. Slides 65–68 show the measurements.
-
-The [Iceland report walkthrough](../teaching/SOLUTIONS.txt) explains each figure, including its axes, colours and units, and follows a missing P observation through the output tables.
-
-## Your own SAC files
-
-**Friday clinic, 16:00–18:00.** The same procedure works with any event-cut SAC archive. You can bring your own files or explore a different Iceland pair. DDCorr reads the original waveforms in place. Each correlation run writes to a new timestamped directory.
-
-### Set up one event per folder
-
-Create `MyData` beside the code directory. Copy the code folder’s `DDCorr.toml` to `MyData/DDCorr.toml`. In the copy’s existing `[input]` section, set `sac_dir = "sac"`. Under `[output]` set `directory = "results"`. Put each earthquake’s binary, evenly sampled records directly in its own folder. These names illustrate the layout.
+Open **correlations.csv**. It contains signed coefficient, lag, differential time, signal-to-noise and channel details. **dt.cc** is the relocation export. A row has a station, travel-time difference, weight and phase.
 
 ```text
-MyData/
-  DDCorr.toml
-  sac/
-    earthquake_A/XX.STA..HHZ.sac
-    earthquake_A/XX.STA..HHN.sac
-    earthquake_B/XX.STA..HHZ.sac
-    earthquake_B/XX.STA..HHN.sac
+# 85 86 0.0
+Z7.FLUR      0.4612 0.995830 S
 ```
 
-### Identify the phase times before choosing the settings
+Here the weight is the squared coefficient at the fitted lag. The differential time combines the pick-minus-origin difference with the measured waveform correction. The [methods guide](METHODS.md) explains the sign and equations.
 
-From the code directory, run the header viewer. Supplying a folder opens one example and prints its name. Supplying a file opens that exact recording.
+Keep **dt.cc**, **catalog.txt**, **stations.txt** and **event_id_map.csv** from the same run together.
 
-```sh
-julia --project=. bin/sac_info.jl ../MyData/sac
-```
+## 6. Run DDSync and GraphSplit
 
-Look at **Arrival fields**. The numerical SAC slot such as **A**, **T0** or **T8** holds a time. Its label, for example `Pm` or `P_pred`, tells you how the producer described that time. Check a few stations, events and components. Confirm with the data provider whether the times are manual, automatic or predicted. Set the slot names in the existing `[input]` section. For example, use `p_pick_header = "t8"` and `s_pick_header = "t9"` only if those are your P and S fields throughout the archive. A missing marker prevents that recording from supplying that phase. By default both phases also need a P reference for the background window.
+Continue to the [relocation walkthrough](RELOCATION.md). It shows exactly how to copy the four files into a run folder and launch each program from its own repository. You can also use the supplied differential times to begin at that stage.
 
-Check that the event origin, coordinates and station/channel identification are present. Confirm the event depth units and set `depth_unit = "m"` or `"km"` in `[input]`. P uses vertical components and S uses available horizontals. Both events need a compatible shared channel at the same station. To require both horizontals, set `min_components = 2` under `[S]`. The [manual](INPUTS_OUTPUTS.md) lists the header fields, units and station coordinate checks.
+## 7. Use your own event files
 
-### Set the filter and windows for your recordings
+Create a separate dataset folder with one subfolder per event under **sac**, and a copy of DDCorr.toml beside sac. Set its input path, pick slots, event-depth unit, filters and windows. Inspect several SAC files with `bin/sac_info.jl`, then run the inspection command before correlation.
 
-Under `[P]` and `[S]`, choose the band in Hz, window before and after the phase marker, and maximum lag in seconds. Main-run values override the package defaults one key at a time. Put `filter_order = 6` under the existing `[P]` if you want to change the P filter order for this run. Choose a comparison rate at or below the original rate, with its upper filter corner below 0.45 times both rates.
+For recording components called 1, 2 and 3, populate CMPINC correctly. DDCorr uses the inclination to select vertical traces for P and horizontal traces for S. At a shared station, both events need matching channel IDs and compatible orientations.
 
-The recording must reach back far enough for the background before P and extend beyond the comparison window by the allowed lag and filter padding. A narrow passband may make several successive waveform cycles look alike. In the report, inspect the separation between competing peaks as well as the winning coefficient.
+Your traces need recorded data beyond the comparison windows for filtering and the lag search. The default pre-P noise window is −8 to −2 s, with another 5 s of filter padding. See [all settings and input requirements](INPUTS_OUTPUTS.md).
 
-### Inspect, correlate and trace a missing result
-
-```sh
-julia --project=. bin/ddcorr.jl ../MyData/DDCorr.toml --inspect
-julia --project=. --threads=2 bin/ddcorr.jl ../MyData/DDCorr.toml
-```
-
-Open the `report.html` in the printed **correlate_…** directory. To trace a missing P or S, read `phase_readiness.csv` for marker, sampling and coverage checks, then `preprocessing_issues.csv` for individual recordings dropped before comparison. `correlations.csv` lists the accepted pairs with coefficients, components, lags and measured time differences. `group_summary.csv` gives pair decisions by station and phase. To audit a particular rejected pair on a new run, set `write_rejected_pairs = true` under `[output]`. For a missing whole station, check `station_exclusions.csv`. Read `effective_config.toml` to see the actual settings.
-
-### Display a pair and keep the measurements
-
-Choose an accepted pair from `correlations.csv`. In the **existing** `[plots]` section, set `event_pairs` using the integer IDs in `event_id_map.csv`, or set `original_event_pairs` using two folder labels. Use one form and leave the other list empty. For example, for the included Iceland data:
-
-```toml
-[plots]
-enabled = true
-examples = true
-filters = true
-event_pairs = [[85, 86]]
-example_stations = ["Z7.STAM"]
-example_phases = ["S"]
-```
-
-Rerun with your copied TOML. These settings select the station, phase and pair for the waveform example and restrict the filter spectrum to its first event and shared component. The selection table identifies the figures. For your own data substitute an accepted pair and station from your run. `[matrices] enabled = true` exports the sparse measurements by station and phase; add `plots = true` for heatmaps or `dense = true` for square CSVs within the size limits. Keep `dt.cc` with `catalog.txt`, `stations.txt` and `event_id_map.csv` for relocation.
-
-
-## Optional archive download
-
-For an example of how event SAC folders are made, the downloader requests five events at three stations from EarthScope and cuts the records around each origin. It puts the result in `work/iceland_small/sac`. This is separate from the two classroom runs, which use local data. Install the download dependencies and run the script with the same Python environment.
-
-**macOS or Linux**
-
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements-download.txt
-.venv/bin/python scripts/download_example.py
-```
-
-**Windows PowerShell**
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-download.txt
-.\.venv\Scripts\python.exe scripts/download_example.py
-```
-
-The example reads the supplied event and station tables in `examples/download/iceland100`. The cache in `work/download_cache` reuses completed matching requests. Run the same downloader again to resume an interrupted download. The supplied Iceland100 archive remains available if the data service is unavailable.
+For every new study, use its own configuration and output paths. Reuse the installed DDCorr, DDSync and GraphSplit folders.

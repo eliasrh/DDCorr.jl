@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 from package_students import course_files
 
 
-class FridayHandoutTests(unittest.TestCase):
+class CoursePackageTests(unittest.TestCase):
     def test_offline_guide_opens_the_matching_report_with_its_assets(self):
         root = Path(__file__).resolve().parents[1]
         files = set(course_files(root))
@@ -21,4 +21,4 @@ class FridayHandoutTests(unittest.TestCase):
                 self.assertIn((report.parent / url.path).resolve(), files)
         self.assertIn(iceland / "DDCorr.toml", files)
         self.assertIn(iceland / "solutions/s_horizontal_components.csv", files)
-        self.assertIn(root / "teaching/assets/method_stam_s_peak.png", files)
+        self.assertIn(root / "docs/assets/method_stam_s_peak.png", files)

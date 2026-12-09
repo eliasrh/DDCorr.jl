@@ -318,7 +318,7 @@ function run(path;args=String[])
         return out
     end
     groups=Dict{Tuple{String,String},Vector{Tuple{Event,SACHeader}}}()
-    for e in events,h in e.headers,phase in ("P","S")
+    for e in events,h in e.headers,phase in enabled_phases(cfg)
         phase_component(h,phase;tolerance_deg=cfg["input"]["component_inclination_tolerance_deg"]) || continue
         push!(get!(groups,(stationkey(h),phase),Tuple{Event,SACHeader}[]),(e,h))
     end

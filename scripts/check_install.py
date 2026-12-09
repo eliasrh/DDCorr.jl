@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the workshop installation check using Julia and Python's standard library."""
+"""Run the installation check using Julia and Python's standard library."""
 import shutil
 import subprocess
 import sys

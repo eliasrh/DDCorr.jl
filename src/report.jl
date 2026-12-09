@@ -29,19 +29,19 @@ function summary_figure(out,events,groups,rows,cfg)
     fig=Figure(size=(1400,1050),fontsize=16)
     Label(fig[0,:],"DDCorr waveform correlations · $(length(events)) events",fontsize=27,font=:bold)
     a=Axis(fig[1,1],title="Sampled peaks, including rejected pairs",xlabel="Signed correlation coefficient",ylabel="Candidate pairs")
-    for ph in ("P","S")
+    for ph in enabled_phases(cfg)
         h=reduce(+,[g.hist for g in groups if g.phase==ph];init=zeros(Int,40))
         stairs!(a,collect(-0.975:0.05:0.975),h;label=ph,color=REPORT_COLORS[ph])
         vlines!(a,[cfg["phase"][ph]["min_cc"]];color=REPORT_COLORS[ph],linestyle=:dash)
     end
     axislegend(a;position=:lt)
     b=Axis(fig[1,2],title="Accepted correlation coefficients",xlabel="Signed r",ylabel="Observations")
-    for ph in ("P","S")
+    for ph in enabled_phases(cfg)
         vals=[r.cc for r in rows if r.phase==ph]
         isempty(vals)||hist!(b,vals;bins=collect(-1:0.025:1),color=(REPORT_COLORS[ph],0.55),label=ph)
     end
     c=Axis(fig[2,1],title="Accepted residual lags after pick alignment",xlabel="Lag (s); positive: shift j left to align",ylabel="Observations")
-    for ph in ("P","S")
+    for ph in enabled_phases(cfg)
         vals=[r.lag for r in rows if r.phase==ph];maxlag=cfg["phase"][ph]["max_lag_s"]
         isempty(vals)||hist!(c,vals;bins=range(-maxlag,maxlag;length=61),color=(REPORT_COLORS[ph],0.55),label=ph)
     end
@@ -51,7 +51,7 @@ function summary_figure(out,events,groups,rows,cfg)
     hist!(d,deg;bins=30,color="#42526a")
     keys=sort(unique(g.station for g in groups));pos=Dict(k=>i for (i,k) in enumerate(keys))
     e=Axis(fig[3,1],title="Accepted observations by station",xticks=(1:length(keys),keys),xticklabelrotation=pi/4,ylabel="Observations")
-    for (j,ph) in enumerate(("P","S"))
+    for (j,ph) in enumerate(enabled_phases(cfg))
         counts=[count(r->r.station==k&&r.phase==ph,rows) for k in keys]
         barplot!(e,[pos[k]+(j==1 ? -0.18 : 0.18) for k in keys],counts;width=0.34,color=REPORT_COLORS[ph],label=ph)
     end
@@ -70,7 +70,7 @@ function filter_audit(out,cfg,examples)
     Label(fig[0,:],"Filter audit · actual response and waveform spectra",fontsize=26,font=:bold)
     open(joinpath(out,"filter_tone_audit.csv"),"w") do io
         csvrow(io,"phase","native_sample_rate_hz","frequency_hz","expected_final_gain","measured_gain")
-        for (column,ph) in enumerate(("P","S"))
+        for (column,ph) in enumerate(enabled_phases(cfg))
             pc=cfg["phase"][ph];available=filter(x->x.row.phase==ph,examples)
             fs=isempty(available) ? max(100.0,pc["sample_rate_hz"]) : 1/available[end].a.header.floats[1]
             f=bandfilter(fs,pc);lo,hi=pc["band_hz"];fmax=min(fs/2,2hi)

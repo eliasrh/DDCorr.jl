@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write each available channel as a SAC file for every selected earthquake.
 
-For the optional class exercise run .venv/bin/python scripts/download_example.py.
+For the small download example run .venv/bin/python scripts/download_example.py.
 For your own event CSV and observed picks, from the DDCorr.jl folder run:
 
   .venv/bin/python scripts/download_sac.py --events events.csv --network Z7 --stations HRIM,FLUR --channels "HH?" --location=-- --pick-mode observed --picks picks.csv --output work/observed
@@ -244,7 +244,7 @@ def run(args):
     if args.pick_mode == "observed" and args.picks is None:
         raise ValueError("Observed mode requires --picks; waveform data do not supply phase picks")
     if args.pick_mode == "predicted" and args.picks is not None:
-        raise ValueError("Choose either supplied observed picks or teaching predictions")
+        raise ValueError("Choose either supplied observed picks or predicted arrivals")
     events = read_events(args.events, UTCDateTime)
     if args.max_combinations < 1 or len(events)*len(stations) > args.max_combinations:
         raise ValueError("Selection exceeds --max-combinations; narrow it or intentionally raise that limit")
