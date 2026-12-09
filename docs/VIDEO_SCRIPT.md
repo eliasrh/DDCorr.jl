@@ -1,12 +1,12 @@
 # Ten-minute screen walkthrough
 
-The screen recording follows the commands in Start Here. Record the narration below in one take or as separate chapters. You can send either the complete audio or the numbered chapters for editing. The screen footage can be held, shortened or replayed to fit your delivery. Installation and computation waits are shortened in the edit.
+The screen recording follows the commands in Start Here. Record the narration below in one take or as separate chapters. You can send either the complete audio or the numbered chapters for editing. The screen footage can be held, shortened or replayed to fit your delivery. The first silent screen cut runs for about ten minutes. Timing can be adjusted to your narration; installation is completed before the recording starts.
 
 The recording starts with the software and Iceland100 already downloaded and Julia dependencies installed. The opening points viewers to the written setup. The video covers the practical workflow. The methods guide supplies the longer explanations.
 
 ## 00:00–00:40 · Introduce the example
 
-**On screen** Open the course README, then the four sibling folders.
+**On screen** Open Start Here, then the sibling software and data folders.
 
 **Narration**
 
@@ -40,7 +40,7 @@ Here both phases use a two to fourteen hertz filter. The P window starts half a 
 
 The package has additional defaults in advanced.toml. A matching setting in this run file overrides the default. Setting enabled to false under S gives P-only processing. For a repeater study, you could also lengthen the P window to include more of the vertical waveform.
 
-## 02:20–03:00 · Inspect and run
+## 02:20–03:15 · Inspect and run
 
 **On screen** Run the inspection command, show phase_readiness.csv, then the correlation command. Shorten the wait.
 
@@ -52,7 +52,7 @@ Now I run DDCorr with two threads. The project option selects the DDCorr softwar
 
 The terminal lists the stations and phases as they are processed. At the end it gives a new output folder and the path to report.html. That is where we look first.
 
-## 03:00–04:15 · Read the waveform comparisons
+## 03:15–04:30 · Read the waveform comparisons
 
 **On screen** Open the newly calculated report, a P example and an S example. Scroll from waveforms to curves and component table.
 
@@ -66,7 +66,7 @@ For S, DDCorr uses the available shared horizontal components. It averages their
 
 A very high coefficient indicates similar waveforms. Inspect several stations and the original timing when judging repeaters or possible duplicate event cuts.
 
-## 04:15–05:00 · Read the exports
+## 04:30–05:15 · Read the exports
 
 **On screen** Show the correlation matrix, correlations.csv, dt.cc and event_id_map.csv.
 
@@ -80,7 +80,7 @@ The exported differential time includes the marker-minus-origin difference and t
 
 The catalogue uses consecutive event IDs. The ID map keeps the connection to the original event folders.
 
-## 05:00–05:45 · Prepare the relocation run
+## 05:15–06:00 · Prepare the relocation run
 
 **On screen** Open my_run, showing inputs, config, sync.toml and DD.toml. Copy the four fresh correlation outputs.
 
@@ -94,7 +94,7 @@ The course supplies the same four files if you want to begin directly with reloc
 
 Now I open a terminal in my_run.
 
-## 05:45–06:40 · Run DDSync
+## 06:00–06:55 · Run DDSync
 
 **On screen** Run the native DDSync command. Open theta_Z7.DYSA_P.txt and std_theta_Z7.DYSA_P.txt.
 
@@ -108,7 +108,7 @@ In this timing file, each row gives an event ID, its fitted time and its referen
 
 The standard-deviation file gives timing uncertainty in seconds. The quality companion records how that uncertainty was computed. An exact calculation has no Monte Carlo sampling diagnostic, so that diagnostic can be NaN while the timing uncertainty is finite.
 
-## 06:40–07:40 · Run GraphSplit
+## 06:55–07:55 · Run GraphSplit
 
 **On screen** Open DD.toml, point to theta, stations and model, then run the native GraphSplit command.
 
@@ -122,7 +122,7 @@ GraphSplit first performs prelocation. It fits event-to-reference time differenc
 
 Nearby events recorded at the same station share much of their ray path. Comparing their arrival times can reduce common path errors and improve relative positions. The final result still depends on the network, measurements and model.
 
-## 07:40–08:50 · Compare the three catalogues
+## 07:55–09:05 · Compare the three catalogues
 
 **On screen** Open Catalogues.html. Load the new input, prelocation and local DD catalogues. Select common events and click an event.
 
@@ -136,7 +136,7 @@ The filtered catalogues contain sixty-five prelocations and fifty-seven local DD
 
 Look at the relative structure and the size and direction of the changes. The table gives coordinate shifts. These shifts describe the differences between solutions. They are not estimates of location uncertainty.
 
-## 08:50–09:35 · Change one setting
+## 09:05–09:50 · Change one setting
 
 **On screen** Show DD_run2.toml with mutual=false and a separate output_dir. Show the GraphSplit command for that TOML.
 
@@ -148,7 +148,7 @@ Here I change mutual from true to false. With mutual true, both earthquakes must
 
 The second run can reuse the same synchronized timings and travel-time table. I can then load its catalogue in the viewer and compare the result. Changing the dataset or the velocity model requires checking the other settings too.
 
-## 09:35–10:00 · Continue with your data
+## 09:50–10:15 · Continue with your data
 
 **On screen** Open the ObsPy guide, then the links to settings and methods.
 

@@ -33,8 +33,8 @@ earthquake_course/
     Iceland100/
         DDCorr.toml
         sac/
-            1/
-            2/
+            S1_009900/
+            S1_009901/
             ...
 ```
 
