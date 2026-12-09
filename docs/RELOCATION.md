@@ -4,7 +4,7 @@ DDCorr supplies differential times. DDSync fits a consistent timing value for ea
 
 ## Make a run folder
 
-Reuse the **DDSync** and **GraphSplit.jl** repositories downloaded in [Start Here](START_HERE.md). Beside those software folders, create **my_run**. From **DDCorr.jl/examples/relocation/iceland100**, copy **sync.toml**, **DD.toml**, the **inputs** folder and the **config** folder into my_run.
+Reuse the **DDSync** and **GraphSplit.jl** repositories downloaded in [Start Here](START_HERE.md). Beside those software folders, create **`my_run`**. From **DDCorr.jl/examples/relocation/iceland100**, copy **sync.toml**, **DD.toml**, the **inputs** folder and the **config** folder into my_run.
 
 ```text
 earthquake_course/
@@ -24,9 +24,9 @@ earthquake_course/
             vm.txt
 ```
 
-The supplied inputs allow you to start here. To use the DDCorr run you just calculated, copy its four matching files into **my_run/inputs**, replacing the reference files. The model in config/vm.txt is specific to the Iceland example.
+The supplied inputs allow you to start here. To use the DDCorr run you just calculated, copy its four matching files into **`my_run/inputs`**, replacing the reference files. The model in config/vm.txt is specific to the Iceland example.
 
-Open a terminal in **my_run**. Use your file manager's Open in Terminal, or type `cd ` and the path to my_run. Check with `pwd`. The commands below assume this layout.
+Open a terminal in **`my_run`**. Use your file manager's Open in Terminal, or type `cd ` and the path to my_run. Check with `pwd`. The commands below assume this layout.
 
 ## Fit the relative times with DDSync
 
@@ -38,11 +38,11 @@ julia --threads=2 ../DDSync/DDSyncJulia/run_ddsync.jl sync.toml
 
 The command calls DDSync's own runner. Its Julia implementation uses standard libraries. Relative paths in its TOML resolve from the terminal's current folder, which is why you opened the terminal in my_run.
 
-When DDSync prints **Done**, open **results/theta/theta_Z7.DYSA_P.txt**. The columns are event ID, fitted time in seconds and reference event ID. For each connected component, the reference time is fixed at zero. Subtract two fitted times in the same component to obtain their synchronized difference. Separate components have separate references.
+When DDSync prints **Done**, open **`results/theta/theta_Z7.DYSA_P.txt`**. The columns are event ID, fitted time in seconds and reference event ID. For each connected component, the reference time is fixed at zero. Subtract two fitted times in the same component to obtain their synchronized difference. Separate components have separate references.
 
-Open **results/thetastd/std_theta_Z7.DYSA_P.txt**. Column 2 gives the estimated timing standard deviation in seconds. Missing fitted times have missing uncertainties. The **std_quality** companion records the numerical method. `exact NaN` means that the inverse-diagonal calculation was direct, so no Monte Carlo sampling diagnostic was needed.
+Open **`results/thetastd/std_theta_Z7.DYSA_P.txt`**. Column 2 gives the estimated timing standard deviation in seconds. Missing fitted times have missing uncertainties. The **`std_quality`** companion records the numerical method. `exact NaN` means that the inverse-diagonal calculation was direct, so no Monte Carlo sampling diagnostic was needed.
 
-Open **results/sync_metrics.txt** to see retained measurements and residual scatter for each station and phase. The reference example keeps 6,736 of the original 7,037 observations. [DDSync guide](https://github.com/eliasrh/DDSync/blob/main/DDSyncJulia/README.md)
+Open **`results/sync_metrics.txt`** to see retained measurements and residual scatter for each station and phase. The reference example keeps 6,736 of the original 7,037 observations. [DDSync guide](https://github.com/eliasrh/DDSync/blob/main/DDSyncJulia/README.md)
 
 ## Locate with GraphSplit
 
@@ -59,7 +59,7 @@ GraphSplit performs two fits.
 1. **Prelocation** fits each event's time differences relative to its DDSync reference earthquakes across stations and phases. It adjusts both position and origin time.
 2. **Local DD** selects nearby events using the prelocated positions, then fits their synchronized pair differences. It adjusts both position and origin time again.
 
-The example produces **65 prelocations** and **57 local DD locations** in the filtered catalogues. Each stage requires enough usable observations. **catalog_dd_graphmeta.csv** explains participation in the local DD graph. [GraphSplit manual](https://github.com/eliasrh/GraphSplit.jl/blob/main/docs/MANUAL.md)
+The example produces **65 prelocations** and **57 local DD locations** in the filtered catalogues. Each stage requires enough usable observations. **`catalog_dd_graphmeta.csv`** explains participation in the local DD graph. [GraphSplit manual](https://github.com/eliasrh/GraphSplit.jl/blob/main/docs/MANUAL.md)
 
 ## Inspect the catalogues
 
@@ -68,8 +68,8 @@ Open **DDCorr.jl/tools/Catalogues.html** in your browser. It initially displays 
 | Viewer label | Your file |
 | --- | --- |
 | Input | inputs/catalog.txt |
-| Prelocation | results/graphsplit_output/catalog_preloc_filt.txt |
-| Local DD | results/graphsplit_output/catalog_dd_filt.txt |
+| Prelocation | `results/graphsplit_output/catalog_preloc_filt.txt` |
+| Local DD | `results/graphsplit_output/catalog_dd_filt.txt` |
 
 Choose **Present in every loaded catalogue** to compare identical events. Click an earthquake to follow its three positions in the map and the east–depth and north–depth views. The table below gives its coordinate changes. Relative sharpening is one diagnostic. Network coverage, residuals, model choice and sensitivity to settings are also needed to assess the locations.
 
@@ -77,7 +77,7 @@ The viewer is a standalone MIT-licensed HTML file. It runs locally and accepts o
 
 ## Change a setting or study
 
-For a GraphSplit comparison using the same DDSync results, copy **DD.toml** to **DD_run2.toml**. Change `output_dir` under `[io]` to **results/graphsplit_run2**, then adjust the parameter you want to compare. Run the same GraphSplit command with DD_run2.toml.
+For a GraphSplit comparison using the same DDSync results, copy **DD.toml** to **`DD_run2.toml`**. Change `output_dir` under `[io]` to **`results/graphsplit_run2`**, then adjust the parameter you want to compare. Run the same GraphSplit command with DD_run2.toml.
 
 For example, `mutual = true` requires both events to select one another among their nearest neighbours. With `mutual = false`, either selection admits the pair. Both retain the minimum shared-observation requirement.
 

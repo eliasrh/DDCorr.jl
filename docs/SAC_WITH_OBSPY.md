@@ -32,9 +32,9 @@ The repository includes event coordinates and station lists for Bárðarbunga. T
 .venv/bin/python scripts/download_example.py
 ```
 
-The output is **work/iceland_small/sac/EVENT_ID/*.sac**. The downloader records its sources and missing channels in **manifest.json** and reuses verified exact requests from **work/download_cache**. Change the event count, station count, output folder and download budget with `--help`.
+The output is **work/iceland_small/sac/EVENT_ID/*.sac**. The downloader records its sources and missing channels in **manifest.json** and reuses verified exact requests from **`work/download_cache`**. Change the event count, station count, output folder and download budget with `--help`.
 
-This example computes approximate P and S window centres using constant velocities. KA and KT0 label them **P_pred** and **S_pred**. To inspect one result, run
+This example computes approximate P and S window centres using constant velocities. KA and KT0 label them **`P_pred`** and **`S_pred`**. To inspect one result, run
 
 ```sh
 julia --project=. bin/sac_info.jl work/iceland_small/sac
@@ -118,6 +118,6 @@ The conversion retains the recording start time through the SAC reference and B 
 
 If S is unavailable, leave T0 undefined. If only P is needed, set `[S] enabled = false` in DDCorr. Missing header values use SAC's undefined convention. A value of zero is a defined time.
 
-Finish by inspecting the new files with **sac_info.jl**, then run DDCorr with **--inspect**. Correct the stated metadata or recording-coverage problems before interpreting correlations.
+Finish by inspecting the new files with **`sac_info.jl`**, then run DDCorr with **--inspect**. Correct the stated metadata or recording-coverage problems before interpreting correlations.
 
 [ObsPy SAC conversion documentation](https://docs.obspy.org/packages/autogen/obspy.io.sac.sactrace.SACTrace.from_obspy_trace.html) · [SAC file format](https://ds.iris.edu/files/sac-manual/manual/file_format.html)

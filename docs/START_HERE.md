@@ -123,7 +123,7 @@ Z7.FLUR      0.4612 0.995830 S
 
 Here the weight is the squared coefficient at the fitted lag. The differential time combines the pick-minus-origin difference with the measured waveform correction. The [methods guide](METHODS.md) explains the sign and equations.
 
-Keep **dt.cc**, **catalog.txt**, **stations.txt** and **event_id_map.csv** from the same run together.
+Keep **dt.cc**, **catalog.txt**, **stations.txt** and **`event_id_map.csv`** from the same run together.
 
 ## 6. Run DDSync and GraphSplit
 

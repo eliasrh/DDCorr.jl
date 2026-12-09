@@ -18,8 +18,8 @@ pre{background:#183b35;color:#fff;padding:1rem;overflow:auto;border-radius:5px}c
 <h2>Download a small real example</h2>
 <p>The repository includes event coordinates and station lists for Bárðarbunga. This command fetches five events at three stations and creates their SAC cuts.</p>
 <pre><code class="language-sh">.venv/bin/python scripts/download_example.py</code></pre>
-<p>The output is <strong>work/iceland<em>small/sac/EVENT</em>ID/*.sac</strong>. The downloader records its sources and missing channels in <strong>manifest.json</strong> and reuses verified exact requests from <strong>work/download_cache</strong>. Change the event count, station count, output folder and download budget with <code>--help</code>.</p>
-<p>This example computes approximate P and S window centres using constant velocities. KA and KT0 label them <strong>P_pred</strong> and <strong>S_pred</strong>. To inspect one result, run</p>
+<p>The output is <strong>work/iceland<em>small/sac/EVENT</em>ID/*.sac</strong>. The downloader records its sources and missing channels in <strong>manifest.json</strong> and reuses verified exact requests from <strong><code>work/download_cache</code></strong>. Change the event count, station count, output folder and download budget with <code>--help</code>.</p>
+<p>This example computes approximate P and S window centres using constant velocities. KA and KT0 label them <strong><code>P_pred</code></strong> and <strong><code>S_pred</code></strong>. To inspect one result, run</p>
 <pre><code class="language-sh">julia --project&#61;. bin/sac_info.jl work/iceland_small/sac</code></pre>
 <p>For repeatable timing comparisons through the entire course, use the supplied Iceland100 archive. New FDSN requests can have different availability from the original download.</p>
 <p>The supplied downloader makes public HTTP requests. EarthScope is moving to authenticated access: if a request returns 401 or 403, follow its <a href="https://docs.earthscope.org/user-limits/">current access instructions</a> to retrieve MiniSEED and StationXML, then use the local-file conversion described below. Iceland100 can be used offline.</p>
@@ -74,6 +74,6 @@ folder.mkdir&#40;parents&#61;True, exist_ok&#61;True&#41;
 sac.write&#40;str&#40;folder / &#40;trace.id &#43; &quot;.sac&quot;&#41;&#41;, byteorder&#61;&quot;little&quot;&#41;</code></pre>
 <p>The conversion retains the recording start time through the SAC reference and B header. Every arrival offset uses that same reference. CMPINC is measured from vertical, whereas StationXML dip is measured from horizontal. A vertical upward channel has dip −90° and CMPINC 0°.</p>
 <p>If S is unavailable, leave T0 undefined. If only P is needed, set <code>&#91;S&#93; enabled &#61; false</code> in DDCorr. Missing header values use SAC&#39;s undefined convention. A value of zero is a defined time.</p>
-<p>Finish by inspecting the new files with <strong>sac_info.jl</strong>, then run DDCorr with <strong>–inspect</strong>. Correct the stated metadata or recording-coverage problems before interpreting correlations.</p>
+<p>Finish by inspecting the new files with <strong><code>sac_info.jl</code></strong>, then run DDCorr with <strong>–inspect</strong>. Correct the stated metadata or recording-coverage problems before interpreting correlations.</p>
 <p><a href="https://docs.obspy.org/packages/autogen/obspy.io.sac.sactrace.SACTrace.from_obspy_trace.html">ObsPy SAC conversion documentation</a> · <a href="https://ds.iris.edu/files/sac-manual/manual/file_format.html">SAC file format</a></p>
 </div></body></html>
