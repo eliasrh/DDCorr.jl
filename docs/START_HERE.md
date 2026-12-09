@@ -4,13 +4,17 @@ This walkthrough takes you through event SAC files, DDCorr correlations, DDSync 
 
 Our example contains 100 Bárðarbunga earthquakes from 23 August 2014, with real recordings at eleven stations. It is a small demonstration of the workflow. Its P and S markers were predicted using constant speeds of 6.0 and 3.5 km/s. These markers centre the windows. The starting catalogue and waveforms are credited in the [data notes](../examples/relocation/iceland100/SOURCES.txt). For your own application, choose suitable picks and processing parameters and inspect the resulting measurements.
 
+**Data credit.** The starting catalogue is a subset of **Ágústsdóttir et al. (2019), Data Set S1**, *Journal of Geophysical Research: Solid Earth*, 124, 8331–8357: <https://doi.org/10.1029/2018JB016010>. The waveforms come from the **University of Cambridge Northern Volcanic Zone network (Z7, 2010–2015)**, accessed through EarthScope/IRIS: <https://doi.org/10.7914/SN/Z7_2010>. Please cite both sources when using these data. The [full reference and processing notes](DATA_SOURCES.md) explain how the teaching subset was prepared.
+
 ## 1. Install and arrange the folders
 
-Install Julia 1.12.3 from the [Julia downloads page](https://julialang.org/downloads/). Open a new terminal after installation and type `julia --version`. You should see a version number.
+Use **Julia 1.10 or later within the 1.x series**. If you already have a working installation, keep it. This walkthrough was tested with Julia 1.12.3; **that exact version is not required**. If you need to install Julia, use the [Julia downloads page](https://julialang.org/downloads/). Open a new terminal after installation and type `julia --version` to check your version.
 
 Download the [DDCorr main ZIP](https://github.com/eliasrh/DDCorr.jl/archive/refs/heads/main.zip). Extract it and rename the resulting folder to **DDCorr.jl**. On Windows use **Extract All**. On macOS double-click the ZIP. On Linux use your archive manager. Work with the extracted folder.
 
 Download [Iceland100.zip](https://github.com/eliasrh/DDCorr.jl/releases/download/usp-workshop-2026.12/Iceland100.zip) and extract it beside DDCorr.jl. The extracted Iceland100 folder must directly contain **sac** and **DDCorr.toml**.
+
+The ZIP includes **README.txt** and **DATA_SOURCES.txt** with the original catalogue-paper and waveform-network citations. Keep these credit files with the data when sharing the example. The source paper is <https://doi.org/10.1029/2018JB016010> and the network DOI is <https://doi.org/10.7914/SN/Z7_2010>.
 
 Download the two relocation programs from their own repositories. The linked revisions reproduce this example. Extract and rename them **DDSync** and **GraphSplit.jl**, alongside DDCorr.jl. You can use the same software folders for subsequent datasets.
 
@@ -53,7 +57,7 @@ Python 3.11 or later is needed for the data-preparation examples. Use `python3 -
 
 ## 2. Inspect a SAC event
 
-Open **Iceland100 → sac → 1** in your file manager. Each file is one station component for that event. Event folder names can also be descriptive IDs. DDCorr assigns consecutive numerical IDs and writes their correspondence to `event_id_map.csv`.
+Open **Iceland100 → sac → S1_009900** in your file manager. Each file is one station component for that event. Event folder names can also be descriptive IDs. DDCorr assigns consecutive numerical IDs and writes their correspondence to `event_id_map.csv`.
 
 From the terminal inside DDCorr.jl, run the header reader on event 1.
 

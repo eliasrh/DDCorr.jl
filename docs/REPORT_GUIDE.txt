@@ -1,5 +1,11 @@
 Reading the Bárðarbunga DDCorr report
 
+Original data: the event catalogue is from Ágústsdóttir et al. (2019),
+Data Set S1, https://doi.org/10.1029/2018JB016010. Waveforms are from the
+University of Cambridge Northern Volcanic Zone network (Z7, 2010–2015),
+https://doi.org/10.7914/SN/Z7_2010, accessed through EarthScope/IRIS.
+Please cite both sources. Full references are in DATA_SOURCES.html.
+
 The Iceland input
 
 Iceland100/DDCorr.toml selects the SAC directory beside the settings file.

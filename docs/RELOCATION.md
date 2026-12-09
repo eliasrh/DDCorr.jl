@@ -2,6 +2,8 @@
 
 DDCorr supplies differential times. DDSync fits a consistent timing value for each event within a connected station/phase graph. GraphSplit combines these timing differences with a velocity model and station coordinates to adjust event locations and origin times.
 
+**Example data credit:** the starting events are from **Ágústsdóttir et al. (2019), Data Set S1**, <https://doi.org/10.1029/2018JB016010>. The correlated waveforms are from the **University of Cambridge Northern Volcanic Zone network, Z7 (2010–2015)**, <https://doi.org/10.7914/SN/Z7_2010>, accessed through EarthScope/IRIS. Please cite both original sources even if you begin here with the supplied dt.cc. [Full references and preparation notes](DATA_SOURCES.md).
+
 ## Make a run folder
 
 Reuse the **DDSync** and **GraphSplit.jl** repositories downloaded in [Start Here](START_HERE.md). Beside those software folders, create **`my_run`**. From **DDCorr.jl/examples/relocation/iceland100**, copy **sync.toml**, **DD.toml**, the **inputs** folder and the **config** folder into my_run.
