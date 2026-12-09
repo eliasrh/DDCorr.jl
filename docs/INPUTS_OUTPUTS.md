@@ -1,10 +1,10 @@
 # DDCorr manual — event SAC files, run settings and outputs
 
-DDCorr measures the travel-time difference between two earthquakes recorded at the same station. Supply event-cut SAC waveforms with phase times, an origin and coordinates. The program compares P and S separately, writes accepted measurements to `dt.cc`, and identifies the events and stations in `catalog.txt` and `stations.txt`. You can use your own archive without the workshop dataset.
+DDCorr measures the travel-time difference between two earthquakes recorded at the same station. Supply event-cut SAC waveforms with phase times, an origin and coordinates. The program compares P and S separately, writes accepted measurements to `dt.cc`, and identifies the events and stations in `catalog.txt` and `stations.txt`. You can use your own archive with its own configuration.
 
 ## First run on your own recordings
 
-1. Download the code and install Julia. The [installation check for Windows, macOS and Linux](START_HERE.md#before-class) uses small generated recordings. Once the Julia packages are installed, DDCorr runs on local SAC files offline.
+1. Download the code and install Julia. The [installation guide for Windows, macOS and Linux](START_HERE.md) includes a Julia package check. Once the Julia packages are installed, DDCorr runs on local SAC files offline.
 2. Create `MyData/sac` beside the code directory. Within it, put one folder per earthquake, using your own event ID as its name. Put that event’s binary SAC files directly inside its folder. For a measurement, two events must share a usable component at the same station for the same phase.
 3. Copy the repository’s `DDCorr.toml` into `MyData`. In its existing `[input]` section set `sac_dir = "sac"`. In `[output]` set `directory = "results"`. These two paths are relative to the settings file, so the results stay with your data.
 4. From the code directory, inspect several representative files with `julia --project=. bin/sac_info.jl ../MyData/sac` or give the exact path to a SAC file. Identify the numerical P and S fields using their text labels and the archive’s documentation. Define them under `[input]`. Set the depth units, passbands, sample rates and phase windows for the archive. The input table below explains what each header supplies.
@@ -34,6 +34,12 @@ To display an example header, run `julia --project=. bin/sac_info.jl path/to/sac
 | A, T0 through T9 and their KA/KT labels | These are archive-defined arrival slots measured in seconds from the SAC reference. Use the labels and archive documentation to identify the P and S times. Enter the slot names, such as `a` and `t0`, in the public TOML. A blank selected pick means that trace cannot supply that phase. By default both phases need a P anchor for the pre-event noise window. |
 
 The window around each pick needs enough real samples for the lag search, pre-P noise estimate and filter padding. First run `julia --project=. bin/ddcorr.jl DDCorr.toml --inspect`. In the printed inspection directory, `phase_readiness.csv` explains which traces pass these header and window checks. Waveform amplitude and noise are checked during correlation.
+
+## Select P or S
+
+Both phases are enabled by default. Set `enabled = false` under `[S]` in your run TOML for P-only processing, or under `[P]` for S-only processing. The underlying defaults are `[phase.P] enabled` and `[phase.S] enabled` in `src/advanced.toml`. At least one phase must remain enabled. The selected phases control processing, readiness rows, matrices and phase figures. `[plots] example_phases` only selects example figures.
+
+S-only processing still requires the configured P marker for the default pre-P noise estimate. A longer `[P] window_s`, together with S disabled, can compare a vertical waveform extending through later phases for repeater studies. Its exported P label identifies the processing group. Interpret the lag according to the energy included in the window.
 
 ## How the run TOML works
 
@@ -78,6 +84,7 @@ Set each option under `[P]` or `[S]`. A phase marker is the time around which DD
 
 | Key | Default P / S | Meaning |
 |---|---|---|
+| `enabled` | `true` / `true` | Set false to skip this phase throughout processing and diagnostics. At least one phase must be enabled. |
 | `band_hz` | `[2.0, 14.0]` / same | Lower and upper Butterworth corners in Hz. The upper corner must be below 0.45 times both the target and native sample rates. |
 | `filter_order` | `4` / `4` | Butterworth order for each filtering pass, from 1 to 8. A higher order steepens the transition at each corner. DDCorr filters in both time directions. |
 | `filter_padding_s` | `5.0` / `5.0` | Extra recorded data required beyond the search and noise windows at each end, in seconds. Allow at least three periods at the low corner. |
@@ -175,11 +182,11 @@ XX.STA1 -0.0270 0.960400 P
 
 Let the supplied P travel times for events 1 and 2 be 4.100 s and 4.120 s. After each trace is centred on its own P pick, suppose the matching pulse on trace 2 occurs 0.007 s later. Shifting trace 2 earlier aligns the pulses. DDCorr writes 4.100 − 4.120 − 0.007 = −0.027 s. The signed coefficient for this example could be 0.98, giving weight 0.9604. In general, `dt(i,j) = (pick_i − origin_i) − (pick_j − origin_j) − lag`.
 
-DDSync takes `dt.cc` and the matching catalogue. Configure it to consume the existing weight once. GraphSplit uses the synchronized station/phase arrival times and their uncertainties, the same station names and event indexing, and the supplied velocity model. The workshop handoff uses the same 100 events across the three stages. Read each program's configuration in its own checkout.
+DDSync takes `dt.cc` and the matching catalogue. Configure it to consume the existing weight once. GraphSplit uses the synchronized station/phase arrival times and their uncertainties, the same station names and event indexing, and the supplied velocity model. The Iceland example uses the same 100 events across the three stages. Read each program's configuration in its own checkout.
 
 ## Reading the results
 
-In `report.html`, expand a waveform example marked **near-identity flag**. Its table lists the signed coefficient, differential travel time and exported `dt.cc` weight for every accepted station and phase of that pair. The Friday TOMLs select the fitted coefficient. If the run TOML omits `coefficient_lag`, the package falls back to the sampled value. For `[output] coefficient_lag = "fitted"`, DDCorr shifts a window on each filtered parent recording, evaluates the normalized correlation in both event orders, and averages the same components as in the lag search. `coefficient_audit.csv` records the two lags and coefficients. A constant shifted window has undefined Pearson r and the audit labels that row `sampled_fallback`. The fitted coefficient can fall below the sampled peak. A cutoff of 0.99 on |r| corresponds to 0.9801 in a squared-weight export. To check whether two picks mark the same physical arrival, compare the original recordings on a shared UTC time axis at several stations.
+In `report.html`, expand a waveform example marked **near-identity flag**. Its table lists the signed coefficient, differential travel time and exported `dt.cc` weight for every accepted station and phase of that pair. The example TOMLs select the fitted coefficient. If the run TOML omits `coefficient_lag`, the package falls back to the sampled value. For `[output] coefficient_lag = "fitted"`, DDCorr shifts a window on each filtered parent recording, evaluates the normalized correlation in both event orders, and averages the same components as in the lag search. `coefficient_audit.csv` records the two lags and coefficients. A constant shifted window has undefined Pearson r and the audit labels that row `sampled_fallback`. The fitted coefficient can fall below the sampled peak. A cutoff of 0.99 on |r| corresponds to 0.9801 in a squared-weight export. To check whether two picks mark the same physical arrival, compare the original recordings on a shared UTC time axis at several stations.
 
 | File | What to look for |
 |---|---|

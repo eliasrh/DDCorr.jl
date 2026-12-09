@@ -268,7 +268,7 @@ function inventory(cfg,out)
     # Preflight is metadata-only: sample values and SNR are checked during run.
     open(joinpath(out,"phase_readiness.csv"),"w") do io
         csvrow(io,"event_id","original_event_id","path","phase","status")
-        for e in events,h in e.headers,ph in ("P","S")
+        for e in events,h in e.headers,ph in enabled_phases(cfg)
             phase_component(h,ph;tolerance_deg=cfg["input"]["component_inclination_tolerance_deg"]) || continue
             pc=cfg["phase"][ph];p=pick(h,pc["pick_header"]);pp=pick(h,cfg["preprocess"]["noise_pick_header"])
             status = !isfinite(p) ? "missing $(pc["pick_header"]) pick: supply a measured or explicitly labelled predicted arrival" :

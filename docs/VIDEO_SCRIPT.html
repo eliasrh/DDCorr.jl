@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ten-minute screen walkthrough</title><style>body{font:18px/1.65 system-ui,sans-serif;max-width:54rem;margin:2rem auto;padding:0 1.5rem 4rem;color:#203d36;background:#faf9f3}
+h1,h2,h3{line-height:1.22}h1{font-size:2.4rem}h2{margin-top:2rem}a{color:#096c65}nav{border-bottom:1px solid #bbb;padding-bottom:1rem}
+pre{background:#183b35;color:#fff;padding:1rem;overflow:auto;border-radius:5px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto}th,td{padding:.5rem;border-bottom:1px solid #bbc9c3;text-align:left}img{max-width:100%}
+@media print{body{font-size:11pt;background:white}nav{display:none}pre{white-space:pre-wrap;color:black;background:#eee}}
+</style></head><body><nav><a href="START_HERE.html">Walkthrough</a> · <a href="SAC_WITH_OBSPY.html">Prepare SAC</a> · <a href="METHODS.html">Methods</a> · <a href="INPUTS_OUTPUTS.html">Settings</a> · <a href="RELOCATION.html">Relocation</a></nav><div class="markdown"><h1>Ten-minute screen walkthrough</h1>
+<p>The screen recording follows the commands in Start Here. Record the narration below in one take or as separate chapters. You can send either the complete audio or the numbered chapters for editing. The screen footage can be held, shortened or replayed to fit your delivery. The first silent screen cut runs for about ten minutes. Timing can be adjusted to your narration; installation is completed before the recording starts.</p>
+<p>The recording starts with the software and Iceland100 already downloaded and Julia dependencies installed. The opening points viewers to the written setup. The video covers the practical workflow. The methods guide supplies the longer explanations.</p>
+<h2>00:00–00:40 · Introduce the example</h2>
+<p><strong>On screen</strong> Open Start Here, then the sibling software and data folders.</p>
+<p><strong>Narration</strong></p>
+<p>In this walkthrough we will start with earthquake waveform files, calculate correlations, and use those measurements to relocate the events. We will run three programs. DDCorr measures the waveform timing differences, DDSync fits consistent relative times, and GraphSplit uses those times to estimate earthquake locations.</p>
+<p>We are using a small example of one hundred Bárðarbunga earthquakes. It is useful for learning the commands and reading the outputs. DDCorr is designed for systematic work with event archives across stations, and your own study will need suitable processing settings and a velocity model.</p>
+<p>The written guide includes installation instructions for Windows, macOS and Linux.</p>
+<h2>00:40–01:30 · Inspect the event files</h2>
+<p><strong>On screen</strong> Open Iceland100/sac/S1<em>009900. Run &#96;julia –project&#61;. bin/sac</em>info.jl ../Iceland100/sac/S1_009900&#96;.</p>
+<p><strong>Narration</strong></p>
+<p>Each earthquake has its own folder. The files inside are recordings of different station components. I am opening the SAC header reader from the DDCorr directory.</p>
+<p>The channel name identifies the network, station and component. The reference time gives the UTC time used by the header. B tells us when the recording starts relative to that reference. O is the earthquake origin. In these files A and T0 are the P and S markers.</p>
+<p>For this example the markers are predicted arrival times. They tell the correlator where to place its windows. The waveforms themselves are real recordings. Your own SAC files also need event coordinates, station coordinates and component orientation.</p>
+<h2>01:30–02:20 · Read the configuration</h2>
+<p><strong>On screen</strong> Open Iceland100/DDCorr.toml and point to input, P, S and output settings.</p>
+<p><strong>Narration</strong></p>
+<p>The run TOML contains the settings for this dataset. The sac directory is relative to this file, so this configuration reads the folder beside it.</p>
+<p>Here both phases use a two to fourteen hertz filter. The P window starts half a second before the marker and ends two seconds after it. The S window extends to three seconds after its marker. The maximum lag is half a second, and the sampled correlation peak must reach point seven.</p>
+<p>The package has additional defaults in advanced.toml. A matching setting in this run file overrides the default. Setting enabled to false under S gives P-only processing. For a repeater study, you could also lengthen the P window to include more of the vertical waveform.</p>
+<h2>02:20–03:15 · Inspect and run</h2>
+<p><strong>On screen</strong> Run the inspection command, show phase_readiness.csv, then the correlation command. Shorten the wait.</p>
+<p><strong>Narration</strong></p>
+<p>First I run the inspection. This checks the metadata, phase markers and available recording length. Ready means the file has the information and time coverage needed for that phase. The signal-to-noise and waveform comparisons happen during correlation.</p>
+<p>Now I run DDCorr with two threads. The project option selects the DDCorr software environment. The final argument selects the settings for this dataset.</p>
+<p>The terminal lists the stations and phases as they are processed. At the end it gives a new output folder and the path to report.html. That is where we look first.</p>
+<h2>03:15–04:30 · Read the waveform comparisons</h2>
+<p><strong>On screen</strong> Open the newly calculated report, a P example and an S example. Scroll from waveforms to curves and component table.</p>
+<p><strong>Narration</strong></p>
+<p>The report shows one hundred events, two thousand four hundred and twelve P observations, and four thousand six hundred and twenty-five S observations. An observation is one event pair at one station and one phase.</p>
+<p>This example compares two windows around their P markers. The upper traces show their initial alignment. The shifted traces show the alignment selected by correlation. The correlation curve shows how similarity changes with the trial lag. We want a clear peak with enough room inside the allowed lag range.</p>
+<p>For S, DDCorr uses the available shared horizontal components. It averages their correlation curves and applies the threshold to that mean curve. Each contributing component also passes its signal-to-noise check. Expanding the component table lets us see whether the individual channels prefer the same lag.</p>
+<p>A very high coefficient indicates similar waveforms. Inspect several stations and the original timing when judging repeaters or possible duplicate event cuts.</p>
+<h2>04:30–05:15 · Read the exports</h2>
+<p><strong>On screen</strong> Show the correlation matrix, correlations.csv, dt.cc and event<em>id</em>map.csv.</p>
+<p><strong>Narration</strong></p>
+<p>The matrices show which event pairs have accepted measurements. Grey cells represent missing or rejected comparisons. The summary plots show the coefficient distribution, lag corrections and support across stations.</p>
+<p>In correlations.csv we can inspect the coefficient, lag, differential time and channels. The dt.cc file groups measurements by event pair. Each row contains the station, travel-time difference, weight and phase.</p>
+<p>The exported differential time includes the marker-minus-origin difference and the measured waveform correction. In this example the weight is the squared coefficient evaluated at the fitted lag.</p>
+<p>The catalogue uses consecutive event IDs. The ID map keeps the connection to the original event folders.</p>
+<h2>05:15–06:00 · Prepare the relocation run</h2>
+<p><strong>On screen</strong> Open my_run, showing inputs, config, sync.toml and DD.toml. Copy the four fresh correlation outputs.</p>
+<p><strong>Narration</strong></p>
+<p>I have made a run folder beside the software directories. It contains two TOMLs, an inputs folder and the velocity model.</p>
+<p>I copy dt.cc, catalog.txt, stations.txt and event<em>id</em>map.csv from the correlation run into inputs. These files belong together. The code repositories stay in their own folders, and I can reuse them for another dataset.</p>
+<p>The course supplies the same four files if you want to begin directly with relocation. For a different region, replace the Iceland velocity model and review the travel-time coverage and inversion settings.</p>
+<p>Now I open a terminal in my_run.</p>
+<h2>06:00–06:55 · Run DDSync</h2>
+<p><strong>On screen</strong> Run the native DDSync command. Open theta<em>Z7.DYSA</em>P.txt and std<em>theta</em>Z7.DYSA_P.txt.</p>
+<p><strong>Narration</strong></p>
+<p>This command calls the runner in the DDSync repository and passes sync.toml. The configuration names the observations, catalogue and output paths.</p>
+<p>DDSync builds a separate graph for each station and phase. Events are nodes, and the measured differences are edges. It fits one relative timing value per event so the differences between those values explain the observed edges.</p>
+<p>In this timing file, each row gives an event ID, its fitted time and its reference event. Events sharing a reference can be compared by subtracting their fitted values.</p>
+<p>The standard-deviation file gives timing uncertainty in seconds. The quality companion records how that uncertainty was computed. An exact calculation has no Monte Carlo sampling diagnostic, so that diagnostic can be NaN while the timing uncertainty is finite.</p>
+<h2>06:55–07:55 · Run GraphSplit</h2>
+<p><strong>On screen</strong> Open DD.toml, point to theta, stations and model, then run the native GraphSplit command.</p>
+<p><strong>Narration</strong></p>
+<p>GraphSplit reads the synchronized times, their uncertainties, the station coordinates and the starting catalogue. It also needs a velocity model to calculate travel times.</p>
+<p>The project option selects the GraphSplit repository. DD.toml contains the choices for this run. The first calculation builds a travel-time table, and compatible later runs can reuse it.</p>
+<p>GraphSplit first performs prelocation. It fits event-to-reference time differences across the network, adjusting positions and origin times. It then builds nearby event pairs and performs local double-difference relocation.</p>
+<p>Nearby events recorded at the same station share much of their ray path. Comparing their arrival times can reduce common path errors and improve relative positions. The final result still depends on the network, measurements and model.</p>
+<h2>07:55–09:05 · Compare the three catalogues</h2>
+<p><strong>On screen</strong> Open Catalogues.html. Load the new input, prelocation and local DD catalogues. Select common events and click an event.</p>
+<p><strong>Narration</strong></p>
+<p>The catalogue viewer opens with a completed reference example. I select the files from the run we just calculated and display them.</p>
+<p>The map compares the input, prelocation and local DD solutions. There are also east–depth and north–depth sections. Selecting one earthquake follows that same event through all three stages.</p>
+<p>The filtered catalogues contain sixty-five prelocations and fifty-seven local DD locations. Some events lack enough observations for a particular fit. To compare the movement of the same earthquakes, choose events present in every loaded catalogue.</p>
+<p>Look at the relative structure and the size and direction of the changes. The table gives coordinate shifts. These shifts describe the differences between solutions. They are not estimates of location uncertainty.</p>
+<h2>09:05–09:50 · Change one setting</h2>
+<p><strong>On screen</strong> Show DD<em>run2.toml with mutual&#61;false and a separate output</em>dir. Show the GraphSplit command for that TOML.</p>
+<p><strong>Narration</strong></p>
+<p>To compare settings, I copy the TOML and give the new run a different output directory.</p>
+<p>Here I change mutual from true to false. With mutual true, both earthquakes must choose one another among their nearest neighbours. With mutual false, a choice in either direction admits the pair. The minimum shared-observation requirement still applies.</p>
+<p>The second run can reuse the same synchronized timings and travel-time table. I can then load its catalogue in the viewer and compare the result. Changing the dataset or the velocity model requires checking the other settings too.</p>
+<h2>09:50–10:15 · Continue with your data</h2>
+<p><strong>On screen</strong> Open the ObsPy guide, then the links to settings and methods.</p>
+<p><strong>Narration</strong></p>
+<p>For your own data, the guide shows how to create event SAC files with ObsPy and how to inspect their headers. Begin with a manageable selection, verify the picks and windows, and read the correlation report before relocation.</p>
+<p>The repository includes the full settings reference, explanations of the methods and links to the DDSync and GraphSplit papers and software. You can follow the same sequence with your own event archive.</p>
+</div></body></html>

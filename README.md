@@ -1,21 +1,21 @@
 # DDCorr.jl
 
-DDCorr compares P or S waveforms from pairs of earthquakes recorded at the same station. It uses their measured lag, phase-marker times and origin times to write differential travel times for relocation.
+DDCorr measures waveform similarity and relative timing between earthquakes recorded at the same station. It reads event SAC files and writes differential travel times, a numbered catalogue, station coordinates, correlation matrices and an HTML report.
 
-**Using your own recordings?** The [DDCorr manual and complete TOML reference](docs/INPUTS_OUTPUTS.md) covers installation, preparing SAC files, choosing phase markers, every run setting, interpreting results and exporting differential times.
+**[Start the walkthrough](docs/START_HERE.md).** Follow the complete path from event files to correlations, synchronized times and earthquake relocation with DDSync and GraphSplit. In a downloaded copy, open `docs/START_HERE.html`.
 
-**Required before the workshop.** Complete the laptop check for both days. Run DDCorr on the synthetic data, then test DDSync and GraphSplit on the supplied Iceland measurements. [Windows, macOS and Linux instructions](docs/START_HERE.md#before-class)
+The course uses 100 Bárðarbunga earthquakes as a small, reproducible example. DDCorr is intended for systematic correlation of event archives across stations. The example demonstrates the file formats, processing and diagnostics. Scientific applications need appropriate picks, windows, frequency bands, station coverage and a velocity model for their region.
 
-**[Start here for the Friday lab](docs/START_HERE.md)**. In a downloaded copy, double-click `docs/START_HERE.html` to read the same guide in your browser. Run DDCorr on the synthetic SAC files, then on the supplied recordings of 100 Icelandic earthquakes. At 14:05 the class reads the real Iceland report together, follows individual P and S measurements into the output tables, and reviews how DDCorr processed those waveforms. From 16:00 to 18:00, participants can run their own SAC files or explore other Iceland station and event pairs.
+- [Preparing SAC files with ObsPy](docs/SAC_WITH_OBSPY.md)
+- [Waveform timing and graph-based relocation](docs/METHODS.md)
+- [Complete settings and output reference](docs/INPUTS_OUTPUTS.md)
+- [Reading the Iceland report](docs/REPORT_GUIDE.txt)
+- [DDSync and GraphSplit walkthrough](docs/RELOCATION.md)
+- [Ten-minute video narration and screen sequence](docs/VIDEO_SCRIPT.md)
+- [Iceland100 waveform download](https://github.com/eliasrh/DDCorr.jl/releases/download/usp-workshop-2026.12/Iceland100.zip)
 
-- [Editable workshop PowerPoint](teaching/DDCorr_minicourse.pptx)
-- [Friday’s fitted-weight Iceland100 results and figures](examples/download/iceland100/reference) · [East and north S correlations at STAM](teaching/assets/method_stam_s_peak.png)
-- [Channel-by-channel measurements for all 3,973 two-component S observations](examples/download/iceland100/solutions/s_horizontal_components.csv)
-- [Report walkthrough](teaching/SOLUTIONS.txt)
-- [Inputs, settings and output formats](docs/INPUTS_OUTPUTS.md)
+DDCorr requires Julia 1.10 or later. The worked course is tested with Julia 1.12.3. Python and ObsPy are used when preparing or downloading waveforms. DDSync and GraphSplit are run directly from their own repositories.
 
-Extract the instructor’s `Iceland100.zip` alongside `DDCorr.jl`. If you have an older copy, place [Friday’s Iceland settings](examples/download/iceland100/DDCorr.toml) beside the extracted `sac` folder before running. To read the completed report straight from a GitHub download, double-click `examples/download/iceland100/reference/report.html`. For your own SAC files, use one directory per event. A completed run includes its HTML report, `correlations.csv`, `dt.cc`, `catalog.txt`, `stations.txt` and `event_id_map.csv`.
+For P-only processing, set `enabled = false` under `[S]` in your run TOML. Both phases are enabled by default. The package defaults in `src/advanced.toml` are overridden by matching entries in the run TOML.
 
-## Saturday · DDSync and GraphSplit
-
-On Saturday, run DDSync’s `run_ddsync.jl` with `sync.toml`, then GraphSplit’s `run_graphsplit.jl` with `DD.toml`. The lab includes the measurements from 100 Iceland earthquakes, links to both projects on GitHub and an offline catalogue viewer. In the full download, open `teaching/saturday/START_HERE.html`. In the separate Saturday ZIP, open `Saturday/START_HERE.html`. [Saturday lab guide](https://github.com/eliasrh/DDCorr.jl/blob/main/teaching/saturday/START_HERE.md)
+The original USP course, editable slide decks and offline software bundle are preserved on [usp-workshop-2026](https://github.com/eliasrh/DDCorr.jl/tree/usp-workshop-2026). Its [versioned archive](https://github.com/eliasrh/DDCorr.jl/releases/tag/usp-workshop-2026.12) includes citation metadata for reporting.

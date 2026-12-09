@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How the measurements lead to locations</title><style>body{font:18px/1.65 system-ui,sans-serif;max-width:54rem;margin:2rem auto;padding:0 1.5rem 4rem;color:#203d36;background:#faf9f3}
+h1,h2,h3{line-height:1.22}h1{font-size:2.4rem}h2{margin-top:2rem}a{color:#096c65}nav{border-bottom:1px solid #bbb;padding-bottom:1rem}
+pre{background:#183b35;color:#fff;padding:1rem;overflow:auto;border-radius:5px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto}th,td{padding:.5rem;border-bottom:1px solid #bbc9c3;text-align:left}img{max-width:100%}
+@media print{body{font-size:11pt;background:white}nav{display:none}pre{white-space:pre-wrap;color:black;background:#eee}}
+</style></head><body><nav><a href="START_HERE.html">Walkthrough</a> · <a href="SAC_WITH_OBSPY.html">Prepare SAC</a> · <a href="METHODS.html">Methods</a> · <a href="INPUTS_OUTPUTS.html">Settings</a> · <a href="RELOCATION.html">Relocation</a></nav><div class="markdown"><h1>How the measurements lead to locations</h1>
+<h2>Waveform cross-correlation</h2>
+<p>Nearby earthquakes recorded at the same station often share much of their propagation path. Their waveforms can resemble each other closely enough that shifting one recording aligns many samples at once. This alignment can resolve a relative arrival time more precisely than selecting each onset independently.</p>
+<p>For two sampled windows, a normalized correlation at trial lag k is</p>
+<pre><code class="language-text">r&#40;k&#41; &#61; Σ &#91;x&#40;n&#41; − mean&#40;x&#41;&#93; &#91;y&#40;n&#43;k&#41; − mean&#40;y_k&#41;&#93;
+       / sqrt&#40;Σ &#91;x&#40;n&#41; − mean&#40;x&#41;&#93;² × Σ &#91;y&#40;n&#43;k&#41; − mean&#40;y_k&#41;&#93;²&#41;</code></pre>
+<p>The sums cover the comparison window. Each shifted window uses its own mean and energy. A coefficient near &#43;1 indicates very similar shape and polarity. Near −1 indicates reversed polarity. DDCorr uses signed positive correlation by default.</p>
+<p>DDCorr calculates the normalized curve in both event orders and averages the corresponding curves. It searches a finite range around the starting marker difference. A parabola fitted to the largest sampled peak and its immediate neighbours estimates a sub-sample lag. That fit is most reliable when the peak is well resolved. Narrow frequency bands can produce several similar peaks separated by approximately a wave period.</p>
+<p>The windows begin at each event&#39;s phase marker plus the configured offset. If event j&#39;s matching feature falls later in its window, the measured lag is positive. DDCorr exports</p>
+<pre><code class="language-text">dt&#40;i,j&#41; &#61; &#40;pick_i − origin_i&#41; − &#40;pick_j − origin_j&#41; − lag</code></pre>
+<p>This is travel time for event i minus travel time for event j. For the course settings, the export weight is r² evaluated at the fitted lag. Acceptance uses the sampled peak and the configured ambiguity, boundary and signal-to-noise checks.</p>
+<h2>Filtering, sampling and components</h2>
+<p>The bandpass suppresses frequencies outside the selected band. Forward and reverse filtering removes the filter&#39;s phase shift and squares its amplitude response. The waveform needs real data outside the comparison window so edge effects can decay.</p>
+<p>Resampling to a lower rate includes an anti-alias filter. Without it, frequencies above the new Nyquist frequency could appear as spurious lower frequencies. The resampled grid controls sampled-lag spacing. Sub-sample interpolation refines the estimated peak within that grid.</p>
+<p>P uses vertical recordings. S averages the normalized curves of usable shared horizontal channels. Both events must have adequate signal-to-noise on every component that contributes. The threshold applies to the averaged S curve. The report shows the individual curves and preferred lags.</p>
+<p>A high coefficient establishes waveform similarity. For repeater work, examine multiple stations, window choices and repeated arrivals. Overlapping cuts of the same earthquake can also correlate almost perfectly.</p>
+<h2>DDSync and graph consistency</h2>
+<p>For one station and phase, events are graph nodes and measured differences are edges. DDSync estimates one value theta<em>i per event so that theta</em>i − theta_j fits each retained edge.</p>
+<pre><code class="language-text">minimize over theta    Σ w_ij &#91;theta_i − theta_j − dt_ij&#93;²</code></pre>
+<p>Adding the same constant to every theta in a component changes none of its edge differences. Fixing a reference theta to zero removes this ambiguity. Robust reweighting and pruning reduce the influence of inconsistent edges.</p>
+<p>For three events, consistent differences satisfy dt<em>ij &#43; dt</em>jk &#61; dt_ik. Redundant paths through the graph let many measurements constrain the same relative times. DDSync can therefore denoise the observed differences and identify disagreement without a velocity model.</p>
+<p>Tree edges have no independent cycle check. Shared errors tied to individual events can also remain perfectly consistent. Connectivity and small closure errors need interpretation alongside waveform evidence.</p>
+<h2>GraphSplit prelocation and local DD</h2>
+<p>Travel times connect the synchronized observations to source position and origin-time corrections. Linearization gives contributions from the spatial travel-time gradient and the origin-time change.</p>
+<pre><code class="language-text">change in arrival time ≈ gradient&#40;T&#41; · change in position &#43; change in origin time</code></pre>
+<p>Prelocation fits the differences to each DDSync reference across the station network. It provides initial relocated positions. Local DD then constructs nearby event pairs from those positions, using pairs with enough shared station/phase measurements.</p>
+<p>For nearby sources recorded at the same station, much of the ray path is shared. Subtracting their arrival equations reduces common path errors. Relative locations can sharpen even when the absolute cluster position remains sensitive to the velocity model and network geometry.</p>
+<p>GraphSplit controls the local graph with the neighbour count and mutual selection. Its linear systems solve for spatial and origin-time changes together. Damping and gauge constraints control poorly resolved motion and the common shift of connected groups.</p>
+<h2>Papers and source code</h2>
+<p>Poupinet, G., Ellsworth, W. L., and Fréchet, J. &#40;1984&#41;. Monitoring velocity variations in the crust using earthquake doublets. Journal of Geophysical Research, 89, 5719–5731. https://doi.org/10.1029/JB089iB07p05719</p>
+<p>Waldhauser, F., and Ellsworth, W. L. &#40;2000&#41;. A double-difference earthquake location algorithm. Bulletin of the Seismological Society of America, 90, 1353–1368. https://doi.org/10.1785/0120000006</p>
+<p>Trugman, D. T., and Shearer, P. M. &#40;2017&#41;. GrowClust: A hierarchical clustering algorithm for relative earthquake relocation, with application to the Spanish Springs and Sheldon, Nevada, earthquake sequences. Seismological Research Letters, 88, 379–391. https://doi.org/10.1785/0220160188</p>
+<p>Heimisson, E. R., and Yu, Y. &#40;2026&#41;. DDSync: Graph-based denoising of differential travel-time observations with applications to pick reconstruction and path-difference tomography. Seismological Research Letters. https://doi.org/10.1785/0220260086</p>
+<p>Heimisson, E. R. &#40;2026&#41;. GraphSplit: Sparse double-difference earthquake relocation from synchronized differential-time graphs. ESS Open Archive, version 1. https://doi.org/10.22541/essoar.15009811/v1</p>
+<p>Implementations are available in the <a href="https://github.com/eliasrh/DDCorr.jl">DDCorr</a>, <a href="https://github.com/eliasrh/DDSync">DDSync</a> and <a href="https://github.com/eliasrh/GraphSplit.jl">GraphSplit</a> repositories.</p>
+</div></body></html>

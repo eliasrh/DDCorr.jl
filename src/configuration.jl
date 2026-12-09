@@ -76,6 +76,8 @@ function load_config(path)
     cfg
 end
 
+enabled_phases(cfg) = filter(ph -> cfg["phase"][ph]["enabled"], ("P", "S"))
+
 function validate_config(cfg)
     finite(x)=x isa Real && !(x isa Bool) && isfinite(x)
     cfg["input"]["depth_unit"] in ("km","m") || error("input.depth_unit must be km or m")
@@ -120,6 +122,8 @@ function validate_config(cfg)
     cfg["diagnostics"]["max_closure_triangles"]>0 || error("max_closure_triangles must be positive")
     for ph in ("P","S")
         pc=cfg["phase"][ph]
+        haskey(PICK_FIELDS,lowercase(pc["pick_header"])) || error("Unknown $ph SAC pick header")
+        pc["enabled"] || continue
         all(k->length(pc[k])==2 && all(finite,pc[k]),("window_s","band_hz")) || error("$ph windows/bands require two finite numbers")
         a,b=pc["window_s"];lo,hi=pc["band_hz"];fs=pc["sample_rate_hz"]
         0<lo<hi<0.45fs || error("Invalid $ph band: high corner must be below 0.45 times sample rate")
@@ -132,7 +136,7 @@ function validate_config(cfg)
         pc["filter_padding_s"]>=3/lo || error("$ph padding must cover at least three low-frequency periods; set filter_padding_s under [$ph] in the run TOML")
         pc["min_components"]>=1 && pc["min_snr"]>=0 || error("Invalid $ph components/SNR")
         pc["sidelobe_exclusion_s"]>=0 || error("Negative sidelobe exclusion")
-        haskey(PICK_FIELDS,lowercase(pc["pick_header"])) || error("Unknown $ph SAC pick header")
     end
+    isempty(enabled_phases(cfg)) && error("Enable at least one phase under [P] or [S]")
     cfg
 end

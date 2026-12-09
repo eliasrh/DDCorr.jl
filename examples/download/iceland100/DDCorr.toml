@@ -1,4 +1,4 @@
-# Workshop baseline. Both paths are relative to this file.
+# Iceland example. Both paths are relative to this file.
 [input]
 sac_dir = "sac" # one immediate subdirectory per event
 p_pick_header = "a" # A contains P arrival relative to the SAC reference time

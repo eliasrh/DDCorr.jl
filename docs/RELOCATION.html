@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relocate the correlated events</title><style>body{font:18px/1.65 system-ui,sans-serif;max-width:54rem;margin:2rem auto;padding:0 1.5rem 4rem;color:#203d36;background:#faf9f3}
+h1,h2,h3{line-height:1.22}h1{font-size:2.4rem}h2{margin-top:2rem}a{color:#096c65}nav{border-bottom:1px solid #bbb;padding-bottom:1rem}
+pre{background:#183b35;color:#fff;padding:1rem;overflow:auto;border-radius:5px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto}th,td{padding:.5rem;border-bottom:1px solid #bbc9c3;text-align:left}img{max-width:100%}
+@media print{body{font-size:11pt;background:white}nav{display:none}pre{white-space:pre-wrap;color:black;background:#eee}}
+</style></head><body><nav><a href="START_HERE.html">Walkthrough</a> · <a href="SAC_WITH_OBSPY.html">Prepare SAC</a> · <a href="METHODS.html">Methods</a> · <a href="INPUTS_OUTPUTS.html">Settings</a> · <a href="RELOCATION.html">Relocation</a></nav><div class="markdown"><h1>Relocate the correlated events</h1>
+<p>DDCorr supplies differential times. DDSync fits a consistent timing value for each event within a connected station/phase graph. GraphSplit combines these timing differences with a velocity model and station coordinates to adjust event locations and origin times.</p>
+<h2>Make a run folder</h2>
+<p>Reuse the <strong>DDSync</strong> and <strong>GraphSplit.jl</strong> repositories downloaded in <a href="START_HERE.html">Start Here</a>. Beside those software folders, create <strong><code>my_run</code></strong>. From <strong>DDCorr.jl/examples/relocation/iceland100</strong>, copy <strong>sync.toml</strong>, <strong>DD.toml</strong>, the <strong>inputs</strong> folder and the <strong>config</strong> folder into my_run.</p>
+<pre><code class="language-text">earthquake_course/
+    DDCorr.jl/
+    DDSync/
+    GraphSplit.jl/
+    Iceland100/
+    my_run/
+        sync.toml
+        DD.toml
+        inputs/
+            dt.cc
+            catalog.txt
+            stations.txt
+            event_id_map.csv
+        config/
+            vm.txt</code></pre>
+<p>The supplied inputs allow you to start here. To use the DDCorr run you just calculated, copy its four matching files into <strong><code>my_run/inputs</code></strong>, replacing the reference files. The model in config/vm.txt is specific to the Iceland example.</p>
+<p>Open a terminal in <strong><code>my_run</code></strong>. Use your file manager&#39;s Open in Terminal, or type <code>cd</code> and the path to my_run. Check with <code>pwd</code>. The commands below assume this layout.</p>
+<h2>Fit the relative times with DDSync</h2>
+<p>Open <strong>sync.toml</strong>. Its input paths identify the measurements and catalogue. Its output paths put fitted times and uncertainties in <strong>results/theta</strong> and <strong>results/thetastd</strong>. The input weight is already r², so <code>base_mode &#61; &quot;cc&quot;</code> reads it directly.</p>
+<pre><code class="language-sh">julia --threads&#61;2 ../DDSync/DDSyncJulia/run_ddsync.jl sync.toml</code></pre>
+<p>The command calls DDSync&#39;s own runner. Its Julia implementation uses standard libraries. Relative paths in its TOML resolve from the terminal&#39;s current folder, which is why you opened the terminal in my_run.</p>
+<p>When DDSync prints <strong>Done</strong>, open <strong><code>results/theta/theta_Z7.DYSA_P.txt</code></strong>. The columns are event ID, fitted time in seconds and reference event ID. For each connected component, the reference time is fixed at zero. Subtract two fitted times in the same component to obtain their synchronized difference. Separate components have separate references.</p>
+<p>Open <strong><code>results/thetastd/std_theta_Z7.DYSA_P.txt</code></strong>. Column 2 gives the estimated timing standard deviation in seconds. Missing fitted times have missing uncertainties. The <strong><code>std_quality</code></strong> companion records the numerical method. <code>exact NaN</code> means that the inverse-diagonal calculation was direct, so no Monte Carlo sampling diagnostic was needed.</p>
+<p>Open <strong><code>results/sync_metrics.txt</code></strong> to see retained measurements and residual scatter for each station and phase. The reference example keeps 6,736 of the original 7,037 observations. <a href="https://github.com/eliasrh/DDSync/blob/main/DDSyncJulia/README.md">DDSync guide</a></p>
+<h2>Locate with GraphSplit</h2>
+<p>Open <strong>DD.toml</strong>. Its theta and thetastd paths point to DDSync&#39;s outputs. It also identifies the initial catalogue, station file, velocity model and travel-time table.</p>
+<pre><code class="language-sh">julia --project&#61;../GraphSplit.jl --threads&#61;2 ../GraphSplit.jl/run_graphsplit.jl DD.toml</code></pre>
+<p><code>--project&#61;../GraphSplit.jl</code> selects the Project.toml in that repository. DD.toml provides this study&#39;s data and inversion settings. GraphSplit resolves these paths relative to DD.toml. The first run builds a travel-time table. Subsequent compatible runs reuse it.</p>
+<p>GraphSplit performs two fits.</p>
+<ol>
+<li><p><strong>Prelocation</strong> fits each event&#39;s time differences relative to its DDSync reference earthquakes across stations and phases. It adjusts both position and origin time.</p>
+</li>
+<li><p><strong>Local DD</strong> selects nearby events using the prelocated positions, then fits their synchronized pair differences. It adjusts both position and origin time again.</p>
+</li>
+</ol>
+<p>The example produces <strong>65 prelocations</strong> and <strong>57 local DD locations</strong> in the filtered catalogues. Each stage requires enough usable observations. <strong><code>catalog_dd_graphmeta.csv</code></strong> explains participation in the local DD graph. <a href="https://github.com/eliasrh/GraphSplit.jl/blob/main/docs/MANUAL.md">GraphSplit manual</a></p>
+<h2>Inspect the catalogues</h2>
+<p>Open <strong>DDCorr.jl/tools/Catalogues.html</strong> in your browser. It initially displays the completed reference calculation. Expand <strong>Open files from a different run</strong> and select these three files from my_run, then click <strong>Display selected files</strong>.</p>
+<table><tr><th align="right">Viewer label</th><th align="right">Your file</th></tr><tr><td align="right">Input</td><td align="right">inputs/catalog.txt</td></tr><tr><td align="right">Prelocation</td><td align="right"><code>results/graphsplit_output/catalog_preloc_filt.txt</code></td></tr><tr><td align="right">Local DD</td><td align="right"><code>results/graphsplit_output/catalog_dd_filt.txt</code></td></tr></table>
+<p>Choose <strong>Present in every loaded catalogue</strong> to compare identical events. Click an earthquake to follow its three positions in the map and the east–depth and north–depth views. The table below gives its coordinate changes. Relative sharpening is one diagnostic. Network coverage, residuals, model choice and sensitivity to settings are also needed to assess the locations.</p>
+<p>The viewer is a standalone MIT-licensed HTML file. It runs locally and accepts other compatible catalogues. <strong>Save all three plots as SVG</strong> exports the current view.</p>
+<h2>Change a setting or study</h2>
+<p>For a GraphSplit comparison using the same DDSync results, copy <strong>DD.toml</strong> to <strong><code>DD_run2.toml</code></strong>. Change <code>output_dir</code> under <code>&#91;io&#93;</code> to <strong><code>results/graphsplit_run2</code></strong>, then adjust the parameter you want to compare. Run the same GraphSplit command with DD_run2.toml.</p>
+<p>For example, <code>mutual &#61; true</code> requires both events to select one another among their nearest neighbours. With <code>mutual &#61; false</code>, either selection admits the pair. Both retain the minimum shared-observation requirement.</p>
+<p>For a new DDSync run, give <code>tmpdir</code>, <code>thetadir</code>, <code>thetastd_dir</code> and <code>metrics_file</code> separate paths in its TOML and point GraphSplit to those times. A new dataset needs its matching catalogue, observations and stations. A new region also needs an appropriate velocity model and lookup extent. You can keep the software in the same folders.</p>
+<p>The <a href="METHODS.html">methods guide</a> explains graph connectivity, references, prelocation and DD. The <a href="../examples/relocation/iceland100/SOURCES.txt">example provenance</a> records the data and model used here.</p>
+</div></body></html>

@@ -34,6 +34,7 @@ component_pick_tolerance_s = 0.001 # common components must agree within this ma
 max_pair_distance_km = 0.0 # 0: compare every pair sharing usable channels
 
 [phase.P]
+enabled = true # false skips P correlations, readiness checks, matrices and phase figures
 filter_order = 4 # Butterworth filter order. Increasing it makes the transition at each frequency corner steeper
 filter_padding_s = 5.0 # require extra recorded samples on both sides of the noise and comparison windows to avoid filter edge effects
 min_components = 1 # require this many common usable vertical components for P
@@ -41,6 +42,7 @@ min_peak_gap = 0.10 # require the winning peak to exceed the next competing loca
 sidelobe_exclusion_s = 0.04 # ignore local maxima within this time of the winning peak when measuring min_peak_gap
 
 [phase.S]
+enabled = true # false skips S correlations, readiness checks, matrices and phase figures
 filter_order = 4 # Butterworth order for the S filter
 filter_padding_s = 5.0 # require at least 5 s of recorded data beyond the S search and pre-P noise windows
 min_peak_gap = 0.08 # require the S peak to exceed its strongest competing peak by this coefficient difference

@@ -1,8 +1,8 @@
 name: Numerical and interface tests
 on: [push, pull_request]
 jobs:
-  workshop-install:
-    name: Workshop installation (${{ matrix.os }})
+  course-install:
+    name: Course installation (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -20,18 +20,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify that Saturday starts with Friday's Iceland100 outputs
-        run: python teaching/saturday_sources/check_iceland_handoff.py
+      - uses: actions/checkout@v4
+        with:
+          repository: eliasrh/DDSync
+          ref: e457a89ba5f41bce092c7edf2823af61bf39ff57
+          path: work/software/DDSync
+      - uses: actions/checkout@v4
+        with:
+          repository: eliasrh/GraphSplit.jl
+          ref: 541f518d89bc0a2d650c7a3d0aa16485e2a6a101
+          path: work/software/GraphSplit.jl
+      - run: python scripts/check_iceland_handoff.py
       - run: python scripts/check_install.py
-      - name: Run the required pre-workshop DDSync and GraphSplit laptop check
+      - name: Run DDSync and GraphSplit from their own repositories
+        working-directory: examples/relocation/iceland100
         run: |
-          julia --threads=2 teaching/saturday/workshop.jl sync --run laptop-check
-          julia --threads=2 teaching/saturday/workshop.jl relocate --run laptop-check
-      - name: Run the Saturday lab using each project's Julia program
-        working-directory: teaching/saturday
-        run: |
-          julia --threads=2 software/DDSync/DDSyncJulia/run_ddsync.jl sync.toml
-          julia --threads=2 software/GraphSplit.jl/run_graphsplit.jl DD.toml
+          julia --threads=2 ../../../work/software/DDSync/DDSyncJulia/run_ddsync.jl sync.toml
+          julia --project=../../../work/software/GraphSplit.jl --threads=2 ../../../work/software/GraphSplit.jl/run_graphsplit.jl DD.toml
   test:
     runs-on: ubuntu-latest
     steps:
