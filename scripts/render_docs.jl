@@ -8,7 +8,7 @@ h1,h2,h3{line-height:1.22}h1{font-size:2.4rem}h2{margin-top:2rem}a{color:#096c65
 pre{background:#183b35;color:#fff;padding:1rem;overflow:auto;border-radius:5px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto}th,td{padding:.5rem;border-bottom:1px solid #bbc9c3;text-align:left}img{max-width:100%}
 @media print{body{font-size:11pt;background:white}nav{display:none}pre{white-space:pre-wrap;color:black;background:#eee}}
 """
-for name in ("START_HERE", "RELOCATION", "SAC_WITH_OBSPY", "METHODS", "INPUTS_OUTPUTS", "VIDEO_SCRIPT")
+for name in ("START_HERE", "RELOCATION", "SAC_WITH_OBSPY", "METHODS", "INPUTS_OUTPUTS", "VIDEO_SCRIPT", "DATA_SOURCES")
     source = read(joinpath(docs, name * ".md"), String)
     title = first(split(source, '\n'))[3:end]
     body = sprint(show, MIME"text/html"(), Markdown.parse(source))

@@ -12,7 +12,7 @@ The recording starts with the software and Iceland100 already downloaded and Jul
 
 In this walkthrough we will start with earthquake waveform files, calculate correlations, and use those measurements to relocate the events. We will run three programs. DDCorr measures the waveform timing differences, DDSync fits consistent relative times, and GraphSplit uses those times to estimate earthquake locations.
 
-We are using a small example of one hundred Bárðarbunga earthquakes. It is useful for learning the commands and reading the outputs. DDCorr is designed for systematic work with event archives across stations, and your own study will need suitable processing settings and a velocity model.
+Our small Bárðarbunga example uses the catalogue of Ágústsdóttir and colleagues, published in 2019, and recordings from the University of Cambridge Northern Volcanic Zone network, accessed through EarthScope. Please cite the paper and the network; both DOI links are in the guide and data archive. The hundred events illustrate the workflow. A scientific study needs suitable processing settings and a regional velocity model.
 
 The written guide includes installation instructions for Windows, macOS and Linux.
 
@@ -157,3 +157,11 @@ The second run can reuse the same synchronized timings and travel-time table. I 
 For your own data, the guide shows how to create event SAC files with ObsPy and how to inspect their headers. Begin with a manageable selection, verify the picks and windows, and read the correlation report before relocation.
 
 The repository includes the full settings reference, explanations of the methods and links to the DDSync and GraphSplit papers and software. You can follow the same sequence with your own event archive.
+
+## Data credits for the video description
+
+Catalogue and Data Set S1: Ágústsdóttir, T., Winder, T., Woods, J., White, R. S., Greenfield, T., and Brandsdóttir, B. (2019). Intense seismicity during the 2014–2015 Bárðarbunga–Holuhraun rifting event, Iceland, reveals the nature of dike-induced earthquakes and caldera collapse mechanisms. Journal of Geophysical Research: Solid Earth, 124, 8331–8357. <https://doi.org/10.1029/2018JB016010>
+
+Waveforms: University of Cambridge, Northern Volcanic Zone network (Z7, 2010–2015). <https://doi.org/10.7914/SN/Z7_2010>. Accessed through EarthScope/IRIS FDSN services.
+
+The course uses 100 selected events and adds predicted P/S markers to the SAC cuts. Please retain these original data credits when sharing the video or example.
