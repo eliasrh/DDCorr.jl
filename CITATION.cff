@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Cite this versioned USP workshop archive when reporting the course."
+title: "DDCorr, DDSync and GraphSplit — USP workshop materials"
+type: software
+authors:
+  - family-names: Heimisson
+    given-names: Elías Rafn
+version: "usp-workshop-2026.12"
+date-released: 2026-12-09
+repository-code: "https://github.com/eliasrh/DDCorr.jl/tree/usp-workshop-2026"
+url: "https://github.com/eliasrh/DDCorr.jl/releases/tag/usp-workshop-2026.12"
+abstract: "Teaching material, editable slides, code, configurations and worked Iceland examples for waveform cross-correlation and graph-based earthquake relocation at USP."

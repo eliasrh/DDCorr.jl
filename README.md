@@ -1,5 +1,7 @@
 # DDCorr.jl
 
+Archived USP workshop edition. The general course is maintained on [main](https://github.com/eliasrh/DDCorr.jl). See [archive and citation information](ARCHIVE.md).
+
 DDCorr compares P or S waveforms from pairs of earthquakes recorded at the same station. It uses their measured lag, phase-marker times and origin times to write differential travel times for relocation.
 
 **Using your own recordings?** The [DDCorr manual and complete TOML reference](docs/INPUTS_OUTPUTS.md) covers installation, preparing SAC files, choosing phase markers, every run setting, interpreting results and exporting differential times.
