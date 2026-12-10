@@ -14,6 +14,26 @@ The course uses 100 Bárðarbunga earthquakes as a small, reproducible example. 
 - [Ten-minute video narration and screen sequence](docs/VIDEO_SCRIPT.md)
 - [Iceland100 waveform download](https://github.com/eliasrh/DDCorr.jl/releases/download/usp-workshop-2026.12/Iceland100.zip)
 
+## DDSync and GraphSplit: papers and software
+
+**DDSync** fits consistent relative arrival times from differential-time graphs. Please cite the method paper when using it:
+
+Heimisson, E. R., and Yu, Y. (2026). *DDSync: Graph-Based Denoising of Differential Travel-Time Observations with Applications to Pick Reconstruction and Path-Difference Tomography.* **Seismological Research Letters**. <https://doi.org/10.1785/0220260086>
+
+Software and instructions: **[github.com/eliasrh/DDSync](https://github.com/eliasrh/DDSync)**.
+
+**GraphSplit** uses synchronized times for prelocation and sparse double-difference relocation. Please cite the preprint when using it:
+
+Heimisson, E. R. (2026). *GraphSplit: Sparse Double-Difference Earthquake Relocation From Synchronized Differential-Time Graphs.* **ESS Open Archive**, preprint, version 1. <https://doi.org/10.22541/essoar.15009811/v1>
+
+Software and instructions: **[github.com/eliasrh/GraphSplit.jl](https://github.com/eliasrh/GraphSplit.jl)**.
+
+Record the software versions used in your analysis as well as citing the papers. The [relocation walkthrough](docs/RELOCATION.md) runs these programs directly from their own repositories.
+
+## Funding acknowledgment
+
+This course was developed with support from the **São Paulo Research Foundation (FAPESP), Visiting Researcher grant 2026/04804-7**, which supports Elías Rafn Heimisson's stay at the **Institute of Energy and Environment (IEE), University of São Paulo**. The [GraphSplit preprint](https://doi.org/10.22541/essoar.15009811/v1) acknowledges the same grant and host institution.
+
 ## Credit for the Iceland100 data
 
 Please cite **both the original catalogue paper and the waveform network** when using this example:
