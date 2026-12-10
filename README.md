@@ -4,6 +4,10 @@ DDCorr measures waveform similarity and relative timing between earthquakes reco
 
 **[Start the walkthrough](docs/START_HERE.md).** Follow the complete path from event files to correlations, synchronized times and earthquake relocation with DDSync and GraphSplit. In a downloaded copy, open `docs/START_HERE.html`.
 
+[![Earthquake Relocation Step by Step — DDCorr, DDSync and GraphSplit](docs/assets/video_walkthrough_thumbnail.png)](https://www.youtube.com/watch?v=kZSN2JyA7ao)
+
+**[Watch the narrated walkthrough on YouTube](https://www.youtube.com/watch?v=kZSN2JyA7ao)** (16 minutes 46 seconds). Elías Rafn Heimisson walks through SAC inputs, correlation settings and diagnostics, DDSync, and GraphSplit. The video includes English captions, chapters, method references and data credits.
+
 The course uses 100 Bárðarbunga earthquakes as a small, reproducible example. DDCorr is intended for systematic correlation of event archives across stations. The example demonstrates the file formats, processing and diagnostics. Scientific applications need appropriate picks, windows, frequency bands, station coverage and a velocity model for their region.
 
 - [Preparing SAC files with ObsPy](docs/SAC_WITH_OBSPY.md)
@@ -11,7 +15,7 @@ The course uses 100 Bárðarbunga earthquakes as a small, reproducible example. 
 - [Complete settings and output reference](docs/INPUTS_OUTPUTS.md)
 - [Reading the Iceland report](docs/REPORT_GUIDE.txt)
 - [DDSync and GraphSplit walkthrough](docs/RELOCATION.md)
-- [Ten-minute video narration and screen sequence](docs/VIDEO_SCRIPT.md)
+- [Video narration and screen sequence](docs/VIDEO_SCRIPT.md)
 - [Iceland100 waveform download](https://github.com/eliasrh/DDCorr.jl/releases/download/usp-workshop-2026.12/Iceland100.zip)
 
 ## DDSync and GraphSplit: papers and software
