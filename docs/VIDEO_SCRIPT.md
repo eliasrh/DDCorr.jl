@@ -165,3 +165,11 @@ Catalogue and Data Set S1: Ágústsdóttir, T., Winder, T., Woods, J., White, R.
 Waveforms: University of Cambridge, Northern Volcanic Zone network (Z7, 2010–2015). <https://doi.org/10.7914/SN/Z7_2010>. Accessed through EarthScope/IRIS FDSN services.
 
 The course uses 100 selected events and adds predicted P/S markers to the SAC cuts. Please retain these original data credits when sharing the video or example.
+
+## Method references and support for the video description
+
+DDSync: Heimisson, E. R., and Yu, Y. (2026). *DDSync: Graph-Based Denoising of Differential Travel-Time Observations with Applications to Pick Reconstruction and Path-Difference Tomography.* Seismological Research Letters. <https://doi.org/10.1785/0220260086>. Software: <https://github.com/eliasrh/DDSync>.
+
+GraphSplit: Heimisson, E. R. (2026). *GraphSplit: Sparse Double-Difference Earthquake Relocation From Synchronized Differential-Time Graphs.* ESS Open Archive, preprint, version 1. <https://doi.org/10.22541/essoar.15009811/v1>. Software: <https://github.com/eliasrh/GraphSplit.jl>.
+
+This course was developed with support from the São Paulo Research Foundation (FAPESP), Visiting Researcher grant **2026/04804-7**, which supports Elías Rafn Heimisson's stay at the Institute of Energy and Environment (IEE), University of São Paulo. Include this acknowledgment in the closing credits and video description; it does not require an additional spoken recording.
