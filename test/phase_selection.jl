@@ -7,11 +7,10 @@
         @test M.enabled_phases(M.load_config(cfgfile)) == ("S",)
         write(cfgfile,"[P]\nenabled=false\n[S]\nenabled=false\n")
         @test_throws ErrorException M.load_config(cfgfile)
-        write(joinpath(root,"advanced.toml"),"[phase.S]\nenabled=false\n")
-        write(cfgfile,"[advanced]\nfile=\"advanced.toml\"\n")
+        write(cfgfile,"[phase.S]\nenabled=false\n")
         @test M.enabled_phases(M.load_config(cfgfile)) == ("P",)
-        write(cfgfile,"[advanced]\nfile=\"advanced.toml\"\n[S]\nenabled=true\n")
-        @test M.enabled_phases(M.load_config(cfgfile)) == ("P","S")
+        write(cfgfile,"[phase.S]\nenabled=false\n[S]\nenabled=true\n")
+        @test_throws "Set enabled once" M.load_config(cfgfile)
         # Synthetic SAC files in both orientations. A disabled phase must generate no group,
         # readiness row, trace exclusion or matrix even when its header has a usable pick.
         sac=joinpath(root,"sac")

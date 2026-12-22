@@ -26,22 +26,21 @@ function load_config(path)
     path=abspath(path); isfile(path) || error("Configuration not found: $path")
     cfg=TOML.parsefile(joinpath(@__DIR__,"advanced.toml"))
     user=TOML.parsefile(path)
-    advanced=pop!(user,"advanced",Dict{String,Any}())
-    Set(keys(advanced)) ⊆ Set(["file"]) || error("Only advanced.file is supported")
-    if haskey(advanced,"file")
-        # Older run files can still supply an extra layer of overrides.
-        overrides=TOML.parsefile(normpath(joinpath(dirname(path),advanced["file"])))
-        if haskey(overrides,"downstream")
-            @warn "Ignoring the retired downstream settings. Configure DDSync and GraphSplit in their respective packages."
-            delete!(overrides,"downstream")
-        end
-        # Previously this duplicate S setting was always superseded by S.min_components.
-        s_phase=get(get(overrides,"phase",Dict()),"S",Dict())
-        pop!(s_phase,"min_components",nothing)
-        merge_checked!(cfg,overrides)
+    if haskey(user,"advanced")
+        old=user["advanced"]
+        reference=old isa AbstractDict ? get(old,"file","") : ""
+        label=isempty(string(reference)) ? "[advanced]" : "[advanced] file = $(repr(reference))"
+        error("""
+        $path uses $label. DDCorr no longer reads a separate advanced settings file.
+        Move the settings you need into the matching sections of the run TOML.
+        For example, put filter_padding_s from [phase.S] under [S]. Keep each setting once.
+        Then remove [advanced] and its file line. Set dtcc_layout only in src/advanced.toml.
+        Run --inspect and compare effective_config.toml with your previous run before correlating.""")
     end
-    # Assemble one schema before applying the run file. The interface defaults
-    # retain their historical precedence over a legacy advanced.file.
+    output=get(user,"output",nothing)
+    if output isa AbstractDict && haskey(output,"dtcc_layout")
+        error("Set dtcc_layout only under [output] in src/advanced.toml. Remove it from the run TOML.")
+    end
     common=pop!(cfg,"interface")
     for group in ("input","output")
         merge!(cfg[group],common[group])
@@ -84,6 +83,7 @@ function validate_config(cfg)
     cfg["input"]["station_epoch_policy"] in ("skip","error","split") || error("input.station_epoch_policy must be skip, error or split")
     cfg["quality"]["polarity"] in ("positive","absolute") || error("polarity must be positive or absolute")
     cfg["output"]["weight"] in ("cc","cc_squared") || error("weight must be cc or cc_squared")
+    cfg["output"]["dtcc_layout"] in ("combined","station_phase","both") || error("output.dtcc_layout must be combined, station_phase or both")
     cfg["output"]["coefficient_lag"] in ("sampled","fitted") || error("output.coefficient_lag must be sampled or fitted")
     0<=cfg["output"]["dt_decimals"]<=9 || error("output.dt_decimals must be 0..9")
     cfg["runtime"]["max_events"]>=0 || error("max_events must be >=0")

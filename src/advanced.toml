@@ -1,5 +1,5 @@
-# DDCorr reads these package defaults first. Set any individual option in
-# your run TOML to override it. Use [P] and [S] for the phase settings below.
+# Change dtcc_layout here only. For other settings your run TOML takes
+# precedence over these defaults. Use [P] and [S] for phase settings.
 # The run saves the resolved settings in effective_config.toml.
 
 [input]
@@ -14,6 +14,10 @@ component_inclination_tolerance_deg = 10.0 # allow a component axis this many de
 strict_headers = true # stop if an event has invalid or conflicting required metadata. false skips the whole affected event and logs the reason
 
 [output]
+# "combined" keeps the original single dt.cc in the run directory.
+# "station_phase" publishes correlations/NET.STA/P/dt.cc and S/dt.cc as each group finishes.
+# "both" also writes the combined file. Use --no-plots for large catalogues.
+dtcc_layout = "combined"
 coefficient_lag = "sampled" # "fitted" remeasures signed r at the fitted lag for export weights and near-identity flags
 weight = "cc_squared" # write r² in dt.cc. Choose "cc" to write |r| instead
 write_rejected_pairs = false # true keeps one row per failed event pair at each station and phase. This can use substantial memory and disk

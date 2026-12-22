@@ -22,7 +22,7 @@ pre{background:#183b35;color:#fff;padding:1rem;overflow:auto;border-radius:5px}c
             event_id_map.csv
         config/
             vm.txt</code></pre>
-<p>The supplied inputs allow you to start here. To use the DDCorr run you just calculated, copy its four matching files into <strong><code>my_run/inputs</code></strong>, replacing the reference files. The model in config/vm.txt is specific to the Iceland example.</p>
+<p>The supplied inputs allow you to start here. To use your own completed DDCorr run with the default combined file, copy its four matching files into <strong><code>my_run/inputs</code></strong>, replacing the reference files. For separate files, see “Run DDSync one station and phase at a time” below. The model in config/vm.txt is specific to the Iceland example.</p>
 <p>Open a terminal in <strong><code>my_run</code></strong>. Use your file manager&#39;s Open in Terminal, or type <code>cd</code> and the path to my_run. Check with <code>pwd</code>. The commands below assume this layout.</p>
 <h2>Fit the relative times with DDSync</h2>
 <p>Open <strong>sync.toml</strong>. Its input paths identify the measurements and catalogue. Its output paths put fitted times and uncertainties in <strong>results/theta</strong> and <strong>results/thetastd</strong>. The input weight is already r², so <code>base_mode &#61; &quot;cc&quot;</code> reads it directly.</p>
@@ -31,6 +31,27 @@ pre{background:#183b35;color:#fff;padding:1rem;overflow:auto;border-radius:5px}c
 <p>When DDSync prints <strong>Done</strong>, open <strong><code>results/theta/theta_Z7.DYSA_P.txt</code></strong>. The columns are event ID, fitted time in seconds and reference event ID. For each connected component, the reference time is fixed at zero. Subtract two fitted times in the same component to obtain their synchronized difference. Separate components have separate references.</p>
 <p>Open <strong><code>results/thetastd/std_theta_Z7.DYSA_P.txt</code></strong>. Column 2 gives the estimated timing standard deviation in seconds. Missing fitted times have missing uncertainties. The <strong><code>std_quality</code></strong> companion records the numerical method. <code>exact NaN</code> means that the inverse-diagonal calculation was direct, so no Monte Carlo sampling diagnostic was needed.</p>
 <p>Open <strong><code>results/sync_metrics.txt</code></strong> to see retained measurements and residual scatter for each station and phase. The reference example keeps 6,736 of the original 7,037 observations. <a href="https://github.com/eliasrh/DDSync/blob/main/DDSyncJulia/README.md">DDSync guide</a></p>
+<h2>Run DDSync one station and phase at a time</h2>
+<p>For this optional route, set <code>dtcc_layout &#61; &quot;station_phase&quot;</code> or <code>&quot;both&quot;</code> under <code>&#91;output&#93;</code> in DDCorr&#39;s <a href="../src/advanced.toml">advanced settings</a>. Each group covers all accepted event pairs for one station and one phase. DDSync can solve a complete group while DDCorr works on the next one.</p>
+<ol>
+<li><p>Copy <code>catalog.txt</code>, <code>stations.txt</code> and <code>event_id_map.csv</code> from the <strong>correlation run</strong> into <code>my_run/inputs</code>. All groups share these IDs. Leave the catalogue intact, including events absent from the group.</p>
+</li>
+<li><p>Wait for the group&#39;s final <code>dt.cc</code> to appear. Skip empty files. For example, copy <code>correlations/Z7.DYSA/P/dt.cc</code> into <code>my_run/inputs/Z7.DYSA/P/dt.cc</code>.</p>
+</li>
+<li><p>In <code>my_run</code>, copy <code>sync.toml</code> to <code>sync_DYSA_P.toml</code>. Replace its <code>&#91;io&#93;</code> section with the following. Keep the other sections, including <code>write_dt_sync &#61; false</code> for this GraphSplit workflow.</p>
+</li>
+</ol>
+<pre><code class="language-toml">&#91;io&#93;
+infile_dt &#61; &quot;inputs/Z7.DYSA/P/dt.cc&quot;
+catalog_file &#61; &quot;inputs/catalog.txt&quot;
+tmpdir &#61; &quot;results/Z7.DYSA/P/tmp&quot;
+thetadir &#61; &quot;results/Z7.DYSA/P/theta&quot;
+thetastd_dir &#61; &quot;results/Z7.DYSA/P/thetastd&quot;
+metrics_file &#61; &quot;results/Z7.DYSA/P/sync_metrics.txt&quot;</code></pre>
+<p>Run the new settings file from <code>my_run</code>.</p>
+<pre><code class="language-sh">julia --threads&#61;2 ../DDSync/DDSyncJulia/run_ddsync.jl sync_DYSA_P.toml</code></pre>
+<p>Repeat for each nonempty group with its own input file, temporary directory and results paths. Check that DDCorr reports <code>status &#61; &quot;complete&quot;</code> in <code>run_info.toml</code> and that each DDSync run succeeded. Before running GraphSplit, collect the groups&#39; theta files into one clean <code>results/theta</code> directory and their uncertainty files into <code>results/thetastd</code>. Keep the station and phase in each filename. Keep each group&#39;s metrics separately.</p>
+<p>Use each measurement once. If you select <code>&quot;both&quot;</code>, choose either the combined file or the group files for a given relocation. Simply concatenating group files repeats event-pair headers. Use DDCorr&#39;s combined export when you need a single file ordered by event pair.</p>
 <h2>Locate with GraphSplit</h2>
 <p>Open <strong>DD.toml</strong>. Its theta and thetastd paths point to DDSync&#39;s outputs. It also identifies the initial catalogue, station file, velocity model and travel-time table.</p>
 <pre><code class="language-sh">julia --project&#61;../GraphSplit.jl --threads&#61;2 ../GraphSplit.jl/run_graphsplit.jl DD.toml</code></pre>

@@ -35,6 +35,7 @@ function write_run_guide(out,cfg,mode,status)
       "event_id_map.csv"=>"event_id is the new integer; original_event_id is the folder label.",
       "catalog.txt"=>"Origin and location, optional penultimate SAC magnitude, and final sequential event ID. See event_id_map.csv for magnitude availability.",
       "stations.txt"=>"Station coordinates; elevation in metres.",
+      "correlations"=>"One dt.cc per station and phase. Use each nonempty file with this run’s catalog.txt.",
       "dt.cc"=>"Accepted differential travel times for DDSync; no self-pairs.",
       "correlations.csv"=>"Accepted pairs with signed coefficient, lag, SNR and components.",
       "coefficient_audit.csv"=>"Sampled and fitted lags and signed coefficients for each accepted observation, including the source of the export weight.",
@@ -54,7 +55,7 @@ function write_run_guide(out,cfg,mode,status)
     open(joinpath(out,"README.txt"),"w") do io
         println(io,"DDCorr $(uppercase(mode))\nStatus: $status\nFolder time is UTC.\n")
         nexcluded>0 && println(io,"WARNING: $nexcluded station(s) excluded for conflicting coordinates. See station_exclusions.csv and station_epochs.csv. Other stations are processed normally.\n")
-        println(io,status=="failed" ? "This run failed. Read failure.txt. Do not use partial relocation exports.\n" : mode=="inspect" ? "This is a header-only inspection. It intentionally has no dt.cc or correlation figures.\nRun the same command without --inspect to calculate correlations in a new correlate_... folder.\n" : "This is a correlation run. Open report.html in a browser when figures are enabled.\nKeep this directory's catalog, ID map and dt.cc together: they describe the same event IDs.\n")
+        println(io,status=="failed" ? "This run failed. Read failure.txt. Do not use partial relocation exports.\n" : mode=="inspect" ? "This is a header-only inspection. It intentionally has no dt.cc or correlation figures.\nRun the same command without --inspect to calculate correlations in a new correlate_... folder.\n" : "This is a correlation run. Open report.html in a browser when figures are enabled.\nKeep the catalogue, ID map and differential time files together as they describe the same event IDs.\n")
         for f in sort(readdir(out))
             f=="README.txt" && continue
             meaning=get(descriptions,f,endswith(f,".png") ? "Raster diagnostic figure, also linked from report.html." : "Diagnostic data associated with this run.")

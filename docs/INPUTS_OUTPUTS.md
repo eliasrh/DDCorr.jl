@@ -15,7 +15,7 @@ julia --project=. bin/ddcorr.jl ../MyData/DDCorr.toml --inspect
 julia --project=. --threads=2 bin/ddcorr.jl ../MyData/DDCorr.toml
 ```
 
-Open `report.html` in the printed correlation directory. To find the result for a particular pair, look in `correlations.csv`. Keep the `dt.cc`, catalogue, station list and ID map from the same run together. The troubleshooting tables at the end of this manual explain missing measurements.
+With plots enabled, open `report.html` in the printed correlation directory. To find the result for a particular pair, look in `correlations.csv`. Keep the differential times, catalogue, station list and ID map from the same run together. The troubleshooting tables at the end of this manual explain missing measurements.
 
 ## Input waveforms and timing
 
@@ -51,6 +51,15 @@ filter_order = 6
 ```
 
 Use `[P]` and `[S]` for phase settings. The longer names `[phase.P]` and `[phase.S]` are also accepted. Define each key once. Unknown names, incorrect types and invalid ranges stop the run with an error. The result’s `effective_config.toml` records the settings actually used, with the resolved phase settings under `[phase.P]` and `[phase.S]`. DDCorr, DDSync and GraphSplit each read their own TOML. Their section and key names are specific to each program.
+
+### Upgrading an older run
+
+DDCorr reads the package settings in `src/advanced.toml` and your run TOML. A run file that names a separate file under `[advanced]` now stops with an error before DDCorr reads that file. If you used a file such as `my_advanced.toml`, migrate it once.
+
+1. Keep a copy of the old files. Use the previous run's `effective_config.toml`, if available, to identify the values you actually used.
+2. Copy the options you want to keep into the matching sections of the run TOML. For example, put an old `[phase.S]` setting `filter_padding_s = 20.0` under the existing `[S]` heading. Keep each option only once. Configure DDSync and GraphSplit in their own files.
+3. Remove the `[advanced]` heading and its `file` line. The new `dtcc_layout` option belongs only in `src/advanced.toml`.
+4. Run `--inspect` and compare the new `effective_config.toml` with the old one before correlating. Check the pick headers, filters, windows, thresholds and weights in particular.
 
 ### Input and output
 
@@ -160,11 +169,30 @@ Automatic selection first takes the weakest, middle and strongest accepted absol
 | `max_requested_examples` | `200` | Upper bound on explicit pair/station/phase example requests. Narrow the selection or raise the allowance. |
 | `max_closure_triangles` | `100000` | Maximum number of three-edge closure values retained per station and phase for the diagnostic. |
 
-Older run files may provide `[advanced] file = "other.toml"`. Its path is relative to the run TOML. It overrides the package’s advanced defaults before the run file is applied. Its historical `[interface.*]` sections supply the common-option defaults. Use the ordinary section names above when setting values in a new run file.
+## Large runs and memory
+
+**Reduce memory use.** Add `--no-plots` to your usual command or set `enabled = false` under `[plots]` in the run TOML. DDCorr then processes results in batches using the disk cache and skips `report.html` and `report_data.jls`. Allow space for the cache and output files. Generating the graphical report keeps the results in memory for plotting.
+
+**Choose the file layout separately.** Set `dtcc_layout` only in `src/advanced.toml` under the existing `[output]` heading. This affects every run using that installation. Leave the public `DDCorr.toml` unchanged.
+
+```toml
+[output]
+dtcc_layout = "station_phase"
+```
+
+| `dtcc_layout` in `src/advanced.toml` | Files in the run folder |
+|---|---|
+| `"combined"` (default) | One `dt.cc` ordered by event pair. |
+| `"station_phase"` | A separate `dt.cc` for each station and phase, for example `correlations/Z7.DYSA/P/dt.cc`. |
+| `"both"` | The combined file and all the separate files. |
+
+The layout works with plots on or off. Event IDs, accepted measurements, signs, rounding and weights stay the same. The run still produces the usual CSV files and any enabled matrices.
+
+Check the pair budget separately. A station with 30,000 events for one phase has up to 449,985,000 candidate pairs, well above the default of 2,000,000. Changing the layout leaves this limit in place. Review the number of comparisons before increasing `[runtime] max_pairs_per_group`. The waveform and FFT estimate in `max_group_memory_mib` covers only part of the program's memory use.
 
 ## The relocation files
 
-Run the same command without `--inspect` to calculate differential times. Use one **completed** correlation folder for each handoff. Keep these four files together.
+Once the SAC headers and station coordinates have been checked, both inspection and correlation runs write the catalogue, station list and ID map. `--inspect` stops before measuring any differential times. Run again without it and use the files from that new `correlate_…` folder together.
 
 | File | Format and meaning |
 |---|---|
@@ -181,6 +209,10 @@ XX.STA1 -0.0270 0.960400 P
 ```
 
 Let the supplied P travel times for events 1 and 2 be 4.100 s and 4.120 s. After each trace is centred on its own P pick, suppose the matching pulse on trace 2 occurs 0.007 s later. Shifting trace 2 earlier aligns the pulses. DDCorr writes 4.100 − 4.120 − 0.007 = −0.027 s. The signed coefficient for this example could be 0.98, giving weight 0.9604. In general, `dt(i,j) = (pick_i − origin_i) − (pick_j − origin_j) − lag`.
+
+With `"station_phase"` or `"both"`, a file such as `correlations/Z7.DYSA/P/dt.cc` appears under its final name only when that station's P measurements are complete. A zero-byte file means the group finished with no accepted pairs. A disabled phase produces no file. You can [start DDSync for a complete, nonempty group](RELOCATION.md) while DDCorr continues with other groups.
+
+For the full run, check that `run_info.toml` says `status = "complete"` before using the combined file, final audits or matrices. If the run fails, read `failure.txt` and correct the problem before using the results for relocation. With `resume = true`, rerunning can reuse completed groups whose inputs, software and relevant settings match.
 
 DDSync takes `dt.cc` and the matching catalogue. Configure it to consume the existing weight once. GraphSplit uses the synchronized station/phase arrival times and their uncertainties, the same station names and event indexing, and the supplied velocity model. The Iceland example uses the same 100 events across the three stages. Read each program's configuration in its own checkout.
 
