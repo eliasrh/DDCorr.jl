@@ -26,7 +26,7 @@ earthquake_course/
             vm.txt
 ```
 
-The supplied inputs allow you to start here. To use the DDCorr run you just calculated, copy its four matching files into **`my_run/inputs`**, replacing the reference files. The model in config/vm.txt is specific to the Iceland example.
+The supplied inputs allow you to start here. To use your own completed DDCorr run with the default combined file, copy its four matching files into **`my_run/inputs`**, replacing the reference files. For separate files, see “Run DDSync one station and phase at a time” below. The model in config/vm.txt is specific to the Iceland example.
 
 Open a terminal in **`my_run`**. Use your file manager's Open in Terminal, or type `cd ` and the path to my_run. Check with `pwd`. The commands below assume this layout.
 
@@ -45,6 +45,34 @@ When DDSync prints **Done**, open **`results/theta/theta_Z7.DYSA_P.txt`**. The c
 Open **`results/thetastd/std_theta_Z7.DYSA_P.txt`**. Column 2 gives the estimated timing standard deviation in seconds. Missing fitted times have missing uncertainties. The **`std_quality`** companion records the numerical method. `exact NaN` means that the inverse-diagonal calculation was direct, so no Monte Carlo sampling diagnostic was needed.
 
 Open **`results/sync_metrics.txt`** to see retained measurements and residual scatter for each station and phase. The reference example keeps 6,736 of the original 7,037 observations. [DDSync guide](https://github.com/eliasrh/DDSync/blob/main/DDSyncJulia/README.md)
+
+## Run DDSync one station and phase at a time
+
+For this optional route, set `dtcc_layout = "station_phase"` or `"both"` under `[output]` in DDCorr's [advanced settings](../src/advanced.toml). Each group covers all accepted event pairs for one station and one phase. DDSync can solve a complete group while DDCorr works on the next one.
+
+1. Copy `catalog.txt`, `stations.txt` and `event_id_map.csv` from the **correlation run** into `my_run/inputs`. All groups share these IDs. Leave the catalogue intact, including events absent from the group.
+2. Wait for the group's final `dt.cc` to appear. Skip empty files. For example, copy `correlations/Z7.DYSA/P/dt.cc` into `my_run/inputs/Z7.DYSA/P/dt.cc`.
+3. In `my_run`, copy `sync.toml` to `sync_DYSA_P.toml`. Replace its `[io]` section with the following. Keep the other sections, including `write_dt_sync = false` for this GraphSplit workflow.
+
+```toml
+[io]
+infile_dt = "inputs/Z7.DYSA/P/dt.cc"
+catalog_file = "inputs/catalog.txt"
+tmpdir = "results/Z7.DYSA/P/tmp"
+thetadir = "results/Z7.DYSA/P/theta"
+thetastd_dir = "results/Z7.DYSA/P/thetastd"
+metrics_file = "results/Z7.DYSA/P/sync_metrics.txt"
+```
+
+Run the new settings file from `my_run`.
+
+```sh
+julia --threads=2 ../DDSync/DDSyncJulia/run_ddsync.jl sync_DYSA_P.toml
+```
+
+Repeat for each nonempty group with its own input file, temporary directory and results paths. Check that DDCorr reports `status = "complete"` in `run_info.toml` and that each DDSync run succeeded. Before running GraphSplit, collect the groups' theta files into one clean `results/theta` directory and their uncertainty files into `results/thetastd`. Keep the station and phase in each filename. Keep each group's metrics separately.
+
+Use each measurement once. If you select `"both"`, choose either the combined file or the group files for a given relocation. Simply concatenating group files repeats event-pair headers. Use DDCorr's combined export when you need a single file ordered by event pair.
 
 ## Locate with GraphSplit
 

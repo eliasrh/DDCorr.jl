@@ -51,7 +51,7 @@ julia --project&#61;. -e &#39;using DDCorr; println&#40;&quot;DDCorr is ready&qu
 <h2>3. Check the run TOML</h2>
 <p>Open <strong>Iceland100/DDCorr.toml</strong> in a plain-text editor. Times are seconds and filter frequencies are Hz. This file sets <code>sac_dir &#61; &quot;sac&quot;</code>, so its input is the sac folder beside it. DDCorr resolves data paths relative to this TOML.</p>
 <p>For this run, both P and S use 2–14 Hz. P compares −0.5 to &#43;2 s around its marker. S compares −0.5 to &#43;3 s. The lag search allows a correction of ±0.5 s. A sampled correlation peak must reach 0.70 and satisfy the other quality checks.</p>
-<p>The run TOML overrides matching options in <strong>DDCorr.jl/src/advanced.toml</strong>. For example, adding <code>filter_order &#61; 3</code> under the existing <code>&#91;P&#93;</code> heading changes P filtering for that run. Each output includes <code>effective_config.toml</code>, with every resolved setting.</p>
+<p>The run TOML overrides the processing defaults in <strong>DDCorr.jl/src/advanced.toml</strong>. For example, adding <code>filter_order &#61; 3</code> under the existing <code>&#91;P&#93;</code> heading changes P filtering for that run. Each output includes <code>effective_config.toml</code>, with every resolved setting. If an older run TOML points to a separate file under <code>&#91;advanced&#93;</code>, follow the <a href="INPUTS_OUTPUTS.html">migration steps</a> before starting.</p>
 <p>To process only P, add this to the existing S table.</p>
 <pre><code class="language-toml">&#91;S&#93;
 enabled &#61; false</code></pre>
@@ -59,6 +59,7 @@ enabled &#61; false</code></pre>
 <p>Run a header and window inspection.</p>
 <pre><code class="language-sh">julia --project&#61;. bin/ddcorr.jl ../Iceland100/DDCorr.toml --inspect</code></pre>
 <p>Open <code>phase_readiness.csv</code> in the printed inspection folder. <strong>ready</strong> means the required markers and time coverage are present. Correlation and signal-to-noise checks happen in the next step. A disabled phase contributes no readiness rows.</p>
+<p>Check <code>catalog.txt</code>, <code>stations.txt</code> and <code>event_id_map.csv</code> now. Inspection stops before waveform processing, so there is no <code>dt.cc</code>. The correlation run writes its own copies of these three files after checking the headers.</p>
 <h2>4. Calculate the correlations</h2>
 <p>Run from the same DDCorr.jl terminal.</p>
 <pre><code class="language-sh">julia --project&#61;. --threads&#61;2 bin/ddcorr.jl ../Iceland100/DDCorr.toml</code></pre>
@@ -73,7 +74,7 @@ enabled &#61; false</code></pre>
 <pre><code class="language-text"># 85 86 0.0
 Z7.FLUR      0.4612 0.995830 S</code></pre>
 <p>Here the weight is the squared coefficient at the fitted lag. The differential time combines the pick-minus-origin difference with the measured waveform correction. The <a href="METHODS.html">methods guide</a> explains the sign and equations.</p>
-<p>Keep <strong>dt.cc</strong>, <strong>catalog.txt</strong>, <strong>stations.txt</strong> and <strong><code>event_id_map.csv</code></strong> from the same run together.</p>
+<p>Keep <strong>dt.cc</strong>, <strong>catalog.txt</strong>, <strong>stations.txt</strong> and <strong><code>event_id_map.csv</code></strong> from the same correlation run together. This walkthrough uses the default combined file. For a larger archive you can <a href="INPUTS_OUTPUTS.html">write each station and phase separately and reduce memory use</a>.</p>
 <h2>6. Run DDSync and GraphSplit</h2>
 <p>Continue to the <a href="RELOCATION.html">relocation walkthrough</a>. It shows exactly how to copy the four files into a run folder and launch each program from its own repository. You can also use the supplied differential times to begin at that stage.</p>
 <h2>7. Use your own event files</h2>

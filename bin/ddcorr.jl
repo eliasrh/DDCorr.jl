@@ -10,8 +10,8 @@ DDCorr: event SAC waveforms -> differential times for DDSync / GraphSplit
 
 Options:
   --sac-dir PATH  Override input.sac_dir (relative to your current directory).
-  --inspect       Check SAC headers, pick availability and window coverage only.
-  --no-plots      Skip graphics; scientific/audit/matrix outputs are unchanged.
+  --inspect       Check headers, picks and windows. Write catalog.txt and stations.txt.
+  --no-plots      Process results in batches. Skip figures and their report data.
 
 SAC layout: PATH/<original_event_id>/*.sac
 Required: event origin/location, station coordinates, channel identity, P/S picks.

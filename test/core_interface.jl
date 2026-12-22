@@ -12,10 +12,16 @@
         write(path,"[P]\nmin_c=0.8\n");@test_throws ErrorException DDCorr.load_config(path)
         write(path,"[P]\nmin_cc=\"0.8\"\n");@test_throws ErrorException DDCorr.load_config(path)
         write(path,"[P]\nband_hz=[0.4,2.0]\n");@test_throws ErrorException DDCorr.load_config(path)
-        write(joinpath(d,"advanced.toml"),"[phase.P]\nfilter_padding_s=20.0\n")
-        write(path,"[P]\nband_hz=[0.4,2.0]\n[advanced]\nfile=\"advanced.toml\"\n")
-        @test DDCorr.load_config(path)["phase"]["P"]["filter_padding_s"]==20.0
-        write(path,"[advanced]\nfile=\"advanced.toml\"\n[P]\nfilter_order=6\nfilter_padding_s=10.0\n[phase.S]\nfilter_order=2\n[runtime]\nmax_events=12\n[output]\nnear_identity_cc=0.98\n")
+        write(path,"[advanced]\nfile=\"my_advanced.toml\"\n")
+        @test_throws r"my_advanced.toml.*remove \[advanced\].*--inspect"s DDCorr.load_config(path)
+        mining=DDCorr.load_config(joinpath(@__DIR__,"..","examples","mining_optimized.toml"))
+        @test mining["preprocess"]["noise_window_s"]==[-12.0,-2.0]
+        @test mining["phase"]["S"]["filter_padding_s"]==20.0
+        @test mining["phase"]["S"]["sidelobe_exclusion_s"]==0.20
+        @test !mining["runtime"]["resume"]
+        write(path,"[output]\ndtcc_layout=\"both\"\n")
+        @test_throws "only under [output] in src/advanced.toml" DDCorr.load_config(path)
+        write(path,"[P]\nfilter_order=6\nfilter_padding_s=10.0\n[phase.S]\nfilter_order=2\n[runtime]\nmax_events=12\n[output]\nnear_identity_cc=0.98\n")
         overridden=DDCorr.load_config(path)
         @test overridden["phase"]["P"]["filter_order"]==6
         @test overridden["phase"]["P"]["filter_padding_s"]==10.0
@@ -189,9 +195,9 @@ end
         @test all(e->e.depth==10.0,events)
         @test Set(M.stationkey(h) for e in events for h in e.headers)==Set(["XX.ABC001","XX.ABC002"])
         @test read.(paths)==original
-        M.write_inputs(events,NamedTuple[],out,config)
+        M.write_catalog(events,out,config)
         @test countlines(joinpath(out,"stations.txt"))==2
-        @test isfile(joinpath(out,"dt.cc"))
+        @test !isfile(joinpath(out,"dt.cc"))
         again=M.inventory(config,out)
         @test [M.stationkey(e.headers[1]) for e in events]==[M.stationkey(e.headers[1]) for e in again]
         # A split must also change cache identity, even with identical source bytes.
@@ -206,18 +212,16 @@ end
         rm(other)
         # The regular CLI inspection records failures without attempting correlation.
         settings=joinpath(d,"test.toml")
-        write(joinpath(d,"advanced.toml"),"[input]\nstation_epoch_policy=\"error\"\n")
-        write(settings,"[input]\nsac_dir=\"sac\"\n[output]\ndirectory=\"runs\"\n[advanced]\nfile=\"advanced.toml\"\n")
+        write(settings,"[input]\nsac_dir=\"sac\"\nstation_epoch_policy=\"error\"\n[output]\ndirectory=\"runs\"\n")
         @test_throws ErrorException M.inspect(settings)
         run=only(readdir(joinpath(d,"runs");join=true))
         @test M.TOML.parsefile(joinpath(run,"run_info.toml"))["status"]=="failed"
         @test occursin("Station coordinates differ",read(joinpath(run,"failure.txt"),String))
         @test !isfile(joinpath(run,"catalog.txt"))
         @test !isdir(joinpath(d,".ddcorr_cache"))
-        write(settings,"[advanced]\nfile=\"advanced.toml\"\n")
-        write(joinpath(d,"advanced.toml"),"[input]\ndepth_unit=\"feet\"\n")
+        write(settings,"[input]\ndepth_unit=\"feet\"\n")
         @test_throws ErrorException M.load_config(settings)
-        write(joinpath(d,"advanced.toml"),"[input]\nstation_epoch_policy=\"ignore\"\n")
+        write(settings,"[input]\nstation_epoch_policy=\"ignore\"\n")
         @test_throws ErrorException M.load_config(settings)
     end
 end
@@ -250,7 +254,7 @@ end
         @test occursin("excluded",read(joinpath(out,"station_epochs.csv"),String))
         @test !occursin("XX.ABC",read(joinpath(out,"inventory.csv"),String))
         @test !occursin("XX.ABC",read(joinpath(out,"phase_readiness.csv"),String))
-        M.write_inputs(events,NamedTuple[],out,config)
+        M.write_catalog(events,out,config)
         @test countlines(joinpath(out,"catalog.txt"))==3
         @test !occursin("XX.ABC",read(joinpath(out,"stations.txt"),String))
         @test occursin("XX.DEF",read(joinpath(out,"stations.txt"),String))
@@ -296,12 +300,12 @@ end
         events=M.inventory(config,out)
         @test isequal([e.magnitude for e in events],[-0.25,0.,NaN,NaN,NaN])
         @test [e.magnitude_status for e in events[3:5]]==["missing",fill("conflicting SAC magnitudes or types",2)...]
-        M.write_inputs(events,NamedTuple[],out,config)
+        M.write_catalog(events,out,config)
         catalog=split.(readlines(joinpath(out,"catalog.txt")))
         @test all(row->length(row)==11,catalog)
         @test parse.(Int,last.(catalog))==1:5
         @test isequal(parse.(Float64,[r[end-1] for r in catalog]),[-0.25,0.,NaN,NaN,NaN])
-        M.write_inputs(events[3:5],NamedTuple[],out,config)
+        M.write_catalog(events[3:5],out,config)
         @test all(row->length(split(row))==10,readlines(joinpath(out,"catalog.txt")))
         @test occursin("conflicting SAC magnitudes or types",read(joinpath(out,"event_id_map.csv"),String))
     end

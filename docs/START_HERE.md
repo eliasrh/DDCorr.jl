@@ -77,7 +77,7 @@ Open **Iceland100/DDCorr.toml** in a plain-text editor. Times are seconds and fi
 
 For this run, both P and S use 2–14 Hz. P compares −0.5 to +2 s around its marker. S compares −0.5 to +3 s. The lag search allows a correction of ±0.5 s. A sampled correlation peak must reach 0.70 and satisfy the other quality checks.
 
-The run TOML overrides matching options in **DDCorr.jl/src/advanced.toml**. For example, adding `filter_order = 3` under the existing `[P]` heading changes P filtering for that run. Each output includes `effective_config.toml`, with every resolved setting.
+The run TOML overrides the processing defaults in **DDCorr.jl/src/advanced.toml**. For example, adding `filter_order = 3` under the existing `[P]` heading changes P filtering for that run. Each output includes `effective_config.toml`, with every resolved setting. If an older run TOML points to a separate file under `[advanced]`, follow the [migration steps](INPUTS_OUTPUTS.md) before starting.
 
 To process only P, add this to the existing S table.
 
@@ -95,6 +95,8 @@ julia --project=. bin/ddcorr.jl ../Iceland100/DDCorr.toml --inspect
 ```
 
 Open `phase_readiness.csv` in the printed inspection folder. **ready** means the required markers and time coverage are present. Correlation and signal-to-noise checks happen in the next step. A disabled phase contributes no readiness rows.
+
+Check `catalog.txt`, `stations.txt` and `event_id_map.csv` now. Inspection stops before waveform processing, so there is no `dt.cc`. The correlation run writes its own copies of these three files after checking the headers.
 
 ## 4. Calculate the correlations
 
@@ -127,7 +129,7 @@ Z7.FLUR      0.4612 0.995830 S
 
 Here the weight is the squared coefficient at the fitted lag. The differential time combines the pick-minus-origin difference with the measured waveform correction. The [methods guide](METHODS.md) explains the sign and equations.
 
-Keep **dt.cc**, **catalog.txt**, **stations.txt** and **`event_id_map.csv`** from the same run together.
+Keep **dt.cc**, **catalog.txt**, **stations.txt** and **`event_id_map.csv`** from the same correlation run together. This walkthrough uses the default combined file. For a larger archive you can [write each station and phase separately and reduce memory use](INPUTS_OUTPUTS.md).
 
 ## 6. Run DDSync and GraphSplit
 

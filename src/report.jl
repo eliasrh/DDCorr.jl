@@ -134,10 +134,12 @@ end
 escapehtml(x)=replace(string(x),'&'=>"&amp;",'<'=>"&lt;",'>'=>"&gt;",'"'=>"&quot;")
 function make_report(out,events,groups,rows,cfg)
     set_theme!(Theme(fontsize=16,backgroundcolor=:white))
+    dtlink=cfg["output"]["dtcc_layout"]=="station_phase" ?
+        """<a href="correlations/">station and phase dt.cc files</a>""" : """<a href="dt.cc">dt.cc</a>"""
     plot=cfg["plots"];deg,sizes=graph_degrees(events,rows)
     plot["summary"] && summary_figure(out,events,groups,rows,cfg)
     plot["closure"] && closure_diagnostics(out,groups;maximum_samples=cfg["diagnostics"]["max_closure_triangles"])
-    candidates=reduce(vcat,[g.examples for g in groups];init=NamedTuple[])
+    candidates=join_rows(Vector{NamedTuple}[g.examples for g in groups])
     examples=candidates;maxex=plot["max_examples"]
     explicit=!isempty(plot["event_pairs"])
     explicit && length(examples)>cfg["diagnostics"]["max_requested_examples"] && error("Explicit selection needs $(length(examples)) figures; narrow example_stations/example_phases or raise diagnostics.max_requested_examples")
@@ -234,7 +236,7 @@ function make_report(out,events,groups,rows,cfg)
                 if flagged
                     squared=cfg["output"]["weight"]=="cc_squared"
                     weight_description=squared ? "r²" : "|r|"
-                    print(io,"""<p>The <a href="near_identity.csv">near-identity flag</a> applies to one station and phase. The table lists every accepted observation for this pair from <a href="correlations.csv">correlations.csv</a>. $score_note The weight in <a href="dt.cc">dt.cc</a> is $weight_description. To investigate a possible duplicate, put both original recordings and their P and S markers on a shared UTC clock and look for distinct arrivals at several stations.</p>""")
+                    print(io,"""<p>The <a href="near_identity.csv">near-identity flag</a> applies to one station and phase. The table lists every accepted observation for this pair from <a href="correlations.csv">correlations.csv</a>. $score_note The weight in $dtlink is $weight_description. To investigate a possible duplicate, put both original recordings and their P and S markers on a shared UTC clock and look for distinct arrivals at several stations.</p>""")
                     print(io,"<table><caption>All accepted measurements for events $(r.i) and $(r.j)</caption><thead><tr><th>Station</th><th>Phase</th><th>Signed r</th><th>dt (i − j), s</th><th>dt.cc weight ($weight_description)</th><th>|r| ≥ $threshold</th></tr></thead><tbody>")
                     for obs in comparisons[(r.i,r.j)]
                         @printf(io,"<tr><td>%s</td><td>%s</td><td>%.4f</td><td>%.*f</td><td>%.6f</td><td>%s</td></tr>",
@@ -246,6 +248,6 @@ function make_report(out,events,groups,rows,cfg)
                 print(io,"<img loading=\"lazy\" src=\"$name.png\" alt=\"Aligned waveforms and correlation\"></details>")
             end
         end
-        print(io,"""<h2>Files and conventions</h2><ul><li><a href="dt.cc">dt.cc</a>: travel time i minus j; weight mode $(escapehtml(cfg["output"]["weight"])).</li><li><a href="correlations.csv">Correlation audit</a>: signed r, lag, peak gap, SNR and components.</li><li><a href="catalog.txt">Catalogue</a> · <a href="stations.txt">Stations</a> · <a href="event_id_map.csv">ID map</a>.</li><li><a href="effective_config.toml">Effective settings</a> · <a href="run_summary.toml">Run summary</a> · <a href="group_summary.csv">Group decisions</a>.</li></ul><p>Parabolic lag interpolation improves grid resolution; it is not an uncertainty estimate. Correlation weights are not inverse timing variances. Review sparse support, competing peaks, near-identical traces and inconsistent cycles before interpreting relocated structures.</p></html>""")
+        print(io,"""<h2>Files and conventions</h2><ul><li>$dtlink: travel time i minus j; weight mode $(escapehtml(cfg["output"]["weight"])).</li><li><a href="correlations.csv">Correlation audit</a>: signed r, lag, peak gap, SNR and components.</li><li><a href="catalog.txt">Catalogue</a> · <a href="stations.txt">Stations</a> · <a href="event_id_map.csv">ID map</a>.</li><li><a href="effective_config.toml">Effective settings</a> · <a href="run_summary.toml">Run summary</a> · <a href="group_summary.csv">Group decisions</a>.</li></ul><p>Parabolic lag interpolation improves grid resolution; it is not an uncertainty estimate. Correlation weights are not inverse timing variances. Review sparse support, competing peaks, near-identical traces and inconsistent cycles before interpreting relocated structures.</p></html>""")
     end
 end
